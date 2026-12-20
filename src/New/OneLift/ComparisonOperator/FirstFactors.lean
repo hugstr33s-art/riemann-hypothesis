@@ -707,6 +707,23 @@ does not divide `ϑ.normQ`, the product of the norms of the places in `ϑ.Q`, th
 h⁻¹ · ιₚ(y) are `p`-integral (`New.weylGauge` ≤ 1), and if `ϑ.Q = ∅`, every conjugate φ ∘ y,
 φ ∈ Aut(ℂ), has squared norm at most exp(f m b log² b), with the number f = `D.f` of infinite
 places, m = `D.m`, the weight b = `D.b` and log b = `D.logB`. -/
+private lemma exists_detCount_and_stackedDetProdCoords :
+    let q : ℕ := card D.Φ * (D.natB + D.offWeight + D.gap + D.m * D.gap)
+    (∑ τ : D.Φ, card (DetIndex j τ) ≤ q) ∧
+      ∃ n : ℕ, n ≤ (10 * D.m + 1) * q ∧ n ≤ D.M ∧
+        ∃ H : ℤ, 0 < H ∧ H ≤ (n ^ n) ^ 3 ∧
+          ∀ (i : D.RowChoice) (Y : Matrix D.FlatIndex D.FlatIndex D.E)
+            (l : WeylIndex (FirstFactorIndex j) (untwistedDescentPair j).colsPlus),
+            IsHomogeneousOverEntries j Y n (H • stackedDetProdCoords j i Y l) := by
+  intro q
+  have h_detCount : ∑ τ : D.Φ, card (DetIndex j τ) ≤ q :=
+    sum_le_card_nsmul _ _ _ fun τ _ ↦ card_detIndex_le j τ
+  obtain ⟨n, hn, H, H_pos, H_le, h_denom⟩ :=
+    exists_isHomogeneousOverEntries_smul_stackedDetProdCoords j
+  grw [h_detCount] at hn
+  have hn_le_M : n ≤ D.M := hn.trans (D.nat_le_of_hasLogBound (by scale_split D))
+  exact ⟨h_detCount, n, hn, hn_le_M, H, H_pos, H_le, h_denom⟩
+
 lemma exists_isIntegralAndSmall_leftSideSeries :
     ∃ c ≠ (0 : ℂ), ∀ (i : ChoiceIndex j) (ϑ : D.TameChar) (h : Gf D.E (FirstFactorIndex j)),
       IsIntegralAndSmall ϑ j h (star (c • leftSideSeries ϑ j i h)) := by
@@ -717,15 +734,8 @@ lemma exists_isIntegralAndSmall_leftSideSeries :
   -- classes, via `weylNormSq_stdClassSum_stdClassSum_le`. `q` bounds the total number of
   -- determinants, over the infinite places.
   let q : ℕ := card D.Φ * (D.natB + D.offWeight + D.gap + D.m * D.gap)
-  have h_detCount : ∑ τ : D.Φ, card (DetIndex j τ) ≤ q :=
-    sum_le_card_nsmul _ _ _ fun τ _ ↦ card_detIndex_le j τ
-  -- The degree n ≤ (10 m + 1) q and the denominator 0 < H ≤ n³ⁿ of ζ: by `h_denom`, each
-  -- `H • stackedDetProdCoords j i Y l` is homogeneous of degree n, with coefficients in every
-  -- subring of ℂ that contains the conjugates of the entries of `Y`.
-  obtain ⟨n, hn, H, H_pos, H_le, h_denom⟩ :=
-    exists_isHomogeneousOverEntries_smul_stackedDetProdCoords j
-  grw [h_detCount] at hn
-  have hn_le_M : n ≤ D.M := hn.trans (D.nat_le_of_hasLogBound (by scale_split D))
+  obtain ⟨h_detCount, n, hn, hn_le_M, H, H_pos, H_le, h_denom⟩ :=
+    exists_detCount_and_stackedDetProdCoords j
   -- The constants of the three kernels: by `K₀`, `K₁`, `K₂`, cᵢ times the kernel is integral at
   -- p-integral points and has bounded conjugates.
   obtain ⟨c₀, hc₀, K₀⟩ := exists_ne_zero_isModKernelScale (Fin D.m) D.CarrierIndex D 0

@@ -136,6 +136,21 @@ lift of the character of `p` times `ϑ`, `q₂.ratio ϑ = |L(2, (ν₂ ϑ)⁻¹)
 Euler factors at the level, `localPrimeSumTotal l` is the exponent of `l` that is forced on
 derivatives of order `D.weight`, summed over the infinite places, and the valuation `v` of `ιₚ` is
 written with norms. -/
+private lemma norm_map_triple_le_exp {f m k b x : ℝ} {t L_twist L : ℂ}
+    (ht : ∀ σ : ℂ ≃+* ℂ, ‖σ t‖ ≤ exp (f * m / k * b))
+    (hLt : ∀ σ : ℂ ≃+* ℂ, ‖σ L_twist‖ ≤ exp (x ^ 34))
+    (hL : ∀ σ : ℂ ≃+* ℂ, ‖σ L‖ ≤ exp (x ^ 34) ^ 2)
+    (σ : ℂ ≃+* ℂ) :
+    ‖σ (t * L_twist * L)‖ ≤ exp (f * m / k * b + 3 * x ^ 34) := by
+  calc ‖σ (t * L_twist * L)‖ = ‖σ t‖ * ‖σ L_twist‖ * ‖σ L‖ := by
+        simp only [map_mul, norm_mul]
+    _ ≤ exp (f * m / k * b) * exp (x ^ 34) * exp (x ^ 34) ^ 2 := by
+        gcongr
+        exacts [ht σ, hLt σ, hL σ]
+    _ = exp (f * m / k * b + 3 * x ^ 34) := by
+        simp only [sq, ← exp_add]
+        ring_nf
+
 theorem exists_isTestForm_le_norm_inner_trivialLift {j : D.LiftIndex} {p q₂ : D.CriticalPair}
     (hp : p.IsMainPair j) (hq₂ : q₂.HasEmptyRow (Fin 4)) :
     ∃ c₀ : ℂ, c₀ ≠ 0 ∧
@@ -182,15 +197,8 @@ theorem exists_isTestForm_le_norm_inner_trivialLift {j : D.LiftIndex} {p q₂ : 
     fun τ ↦ Set.mem_Icc.1 (hp.negWeight_sub_z_mem_Icc τ)
   obtain ⟨L, hL_ne, hL_pow, hL_le⟩ := exists_root_prod_integralAlgebraicPart hq₁ hq₃
   let L_twist : ℂ := q₂.integralAlgebraicPart hq₂.2 .one
-  refine ⟨t * L_twist * L, by simp [L_twist, ht_ne, hL_ne], fun σ ↦ ?_, ?_⟩
-  · calc ‖σ (t * L_twist * L)‖ = ‖σ t‖ * ‖σ L_twist‖ * ‖σ L‖ := by
-          simp only [map_mul, norm_mul]
-      _ ≤ exp (D.f * D.m / D.k * D.b) * exp (D.x ^ 34) * exp (D.x ^ 34) ^ 2 := by
-          gcongr
-          exacts [ht σ, norm_map_integralAlgebraicPart_le hq₂ σ, hL_le σ]
-      _ = exp (D.f * D.m / D.k * D.b + 3 * D.x ^ 34) := by
-          simp only [sq, ← exp_add]
-          ring_nf
+  refine ⟨t * L_twist * L, by simp [L_twist, ht_ne, hL_ne],
+    norm_map_triple_le_exp ht (norm_map_integralAlgebraicPart_le hq₂) hL_le, ?_⟩
   intro l _ _ ϑ hl
   let N : ℕ := Nat.card (StdClasses (n := Unit) D.chosenLevel)
   -- On the first block `h_depth` gives a point `x₀` and a monomial `α`; `s` is their kernel.

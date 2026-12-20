@@ -132,6 +132,35 @@ private lemma exists_independent_targetForms_bounds {P : Parameters} (D : Data P
 The parameters `P` are a multiple `q₀` of `18480` and a prime `d ≡ q₀/2 - 1 mod q₀`. The scales are
 integers with `(log b) ^ 100 ≤ x`, `x ^ 1000 ≤ x₁`, `x₁ ^ 100 ≤ b` and
 `log log b ≥ 100 P.constantBound`. -/
+private lemma remainder_le_of_volume_index_bounds
+    {dim n mainAmount rem sizeError indexBudget logB b errorUnit : ℝ}
+    (hdim_pos : 0 < dim) (hmain_nonneg : 0 ≤ mainAmount)
+    (hn_le : n ≤ dim) (h_near : (1 - 4 / b ^ 2) * dim ≤ n)
+    (h_size : 0 ≤ sizeError) (h_err_nonneg : 0 ≤ errorUnit)
+    (h_b : 4 / b ^ 2 ≤ 1 / 8)
+    (h_logs : log (1 + 2 * b ^ 2) ≤ (9 / 4 : ℝ) * logB)
+    (h_idx_def : indexBudget = 10 * log (1 + 2 * b ^ 2) * errorUnit)
+    (h_err_rel : logB * errorUnit = sizeError)
+    (h_vol : dim * (mainAmount - 3 * sizeError) ≤
+      n * (mainAmount - rem + sizeError) + 2 * (dim * indexBudget)) :
+    rem ≤ 56 * sizeError := by
+  have h_share : (7 / 8 : ℝ) * dim ≤ n := by
+    refine le_trans ?_ h_near
+    gcongr
+    linarith
+  have h_index_cost : indexBudget ≤ 45 / 2 * sizeError := calc
+    _ = 10 * log (1 + 2 * b ^ 2) * errorUnit := h_idx_def
+    _ ≤ 10 * ((9 / 4) * logB) * errorUnit :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h_logs (by norm_num)) h_err_nonneg
+    _ = 45 / 2 * (logB * errorUnit) := by ring
+    _ = _ := by rw [h_err_rel]
+  have hn_pos : 0 < n := (mul_pos (by norm_num : (0 : ℝ) < 7 / 8) hdim_pos).trans_le h_share
+  refine le_of_mul_le_mul_left ?_ hn_pos
+  have h_main_compare := mul_le_mul_of_nonneg_right hn_le (add_nonneg hmain_nonneg h_size)
+  linarith only [h_vol, h_main_compare,
+    mul_le_mul_of_nonneg_left h_index_cost hdim_pos.le,
+    mul_le_mul_of_nonneg_right h_share (show 0 ≤ 56 * sizeError by positivity)]
+
 theorem star_inequality {P : Parameters} (D : Data P) :
     D.m * D.totalRemainder ≤ D.f * D.a * D.logB ^ 5 := by
   -- Choose many independent images of short integral forms, bound their covolume and index from
@@ -167,30 +196,18 @@ theorem star_inequality {P : Parameters} (D : Data P) :
         n * logNormBound + 2 * (D.targetDim * indexBudgetPerDim) :=
     integral_forms_long h_indep h_near_full_rank h_index_upper h_covolume_upper
   have h_size : 0 ≤ sizeError := (HasLogBound.pos D).le
-  have h_share : (7 / 8 : ℝ) * D.targetDim ≤ n := by
-    refine le_trans ?_ h_near_full_rank
-    gcongr
-    linarith [show 4 / D.b ^ 2 ≤ 1 / 8 from D.le_of_hasLogBound]
   have h_logs : log (1 + 2 * D.b ^ 2) ≤ (9 / 4 : ℝ) * D.logB :=
     (log_le_iff_le_exp (by positivity)).2 D.le_of_hasLogBound
-  have h_index_cost : indexBudgetPerDim ≤ 45 / 2 * sizeError := calc
-    _ ≤ 10 * ((9 / 4) * D.logB) * D.errorUnit :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h_logs (by norm_num)) h_errorUnit_nonneg
-    _ = _ := by dsimp [sizeError, Data.errorUnit]; ring
-  have hn_pos : 0 < (n : ℝ) :=
-    (mul_pos (by norm_num : (0 : ℝ) < 7 / 8) (Nat.cast_pos.mpr h_dim_pos)).trans_le h_share
+  have h_rem_le : D.m * D.totalRemainder ≤ 56 * sizeError :=
+    remainder_le_of_volume_index_bounds (Nat.cast_pos.mpr h_dim_pos) D.mainAmount_nonneg
+      hn_le h_near_full_rank h_size h_errorUnit_nonneg
+      (show 4 / D.b ^ 2 ≤ 1 / 8 from D.le_of_hasLogBound) h_logs rfl
+      (by dsimp [sizeError, Data.errorUnit]; ring) h_volume_index_lower
   -- The extra factor of log b absorbs the error per covered dimension.
   have h_budget : 56 * sizeError ≤ D.f * D.a * D.logB ^ 5 := calc
     _ ≤ D.logB * sizeError :=
       mul_le_mul_of_nonneg_right (show (56 : ℝ) ≤ D.logB from D.le_of_hasLogBound) h_size
     _ = _ := by dsimp [sizeError]; ring
-  -- Compare the two bounds after multiplying by the number of independent forms.
-  refine le_trans (le_of_mul_le_mul_left ?_ hn_pos) h_budget
-  change n * (D.m * D.totalRemainder) ≤ n * (56 * sizeError)
-  dsimp only [logNormBound] at h_volume_index_lower
-  have h_main_compare := mul_le_mul_of_nonneg_right hn_le (add_nonneg D.mainAmount_nonneg h_size)
-  linarith only [h_volume_index_lower, h_main_compare,
-    mul_le_mul_of_nonneg_left h_index_cost (Nat.cast_nonneg D.targetDim),
-    mul_le_mul_of_nonneg_right h_share (show 0 ≤ 56 * sizeError by positivity)]
+  exact h_rem_le.trans h_budget
 
 end New

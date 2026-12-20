@@ -467,6 +467,24 @@ def firstBlockLift (s : D.chosenGL) :
 characters μ_j⁰ϑ^j commutes with the group 𝖦 = `D.chosenGL`: for s in 𝖦 and a form y of principal
 level on Y₀, ι_μ(s·y) is the right translate of ι_μ(y) by `firstBlockLift ϑ s`, an element of K₀ on
 Y_m that reduces to diag(s, 1) at the chosen places and to 1 at Q. -/
+private lemma firstBlockHom_blockTriangular_and_toSquareBlock (s : D.chosenGL)
+    (x : (D.levelPlaces ϑ).ChosenIndex ⊕ (D.levelPlaces ϑ).TwistIndex) :
+    let g : LevelReductionsY ϑ D.m :=
+      firstBlockHom (D.levelPlaces ϑ) (BlockIndex.firstBlock (T := Fin D.t) D.m) s
+    (g x).val.BlockTriangular (blockNumber D.m) ∧
+      ∀ l : Fin D.m, (g x).val.toSquareBlock (blockNumber D.m) l.succ = 1 := by
+  intro g
+  have h_row (a b : D.Y D.m) (ha : blockNumber D.m a ≠ 0) :
+      g x a b = if a = b then 1 else 0 := by
+    cases x with
+    | inl x =>
+        exact (BlockIndex.firstBlock D.m).coe_extendGL_apply_of_notMem_left (s x)
+          (by rwa [← blockNumber_eq_zero_iff]) b
+    | inr x => rfl
+  refine ⟨fun a b hab ↦ ?_, fun l ↦ ?_⟩
+  · rw [h_row a b (Fin.ne_zero_of_lt hab), ite_eq_right fun h_eq : a = b ↦ hab.ne (by rw [h_eq])]
+  · simp +contextual [← ext_iff, Matrix.one_apply, toSquareBlock_def, h_row]
+
 lemma lowerChain_principalRep (s : D.chosenGL) (y : D.principalForms (D.spaceY 0)) :
     lowerChain ϑ (D.principalRep (D.spaceY 0) s y) =
       algFormRep D.columnsY (D.lastEntry D.m) (firstBlockLift ϑ s) (lowerChain ϑ y) := by
@@ -474,25 +492,15 @@ lemma lowerChain_principalRep (s : D.chosenGL) (y : D.principalForms (D.spaceY 0
   -- `1`.
   let g : LevelReductionsY ϑ D.m :=
     firstBlockHom (D.levelPlaces ϑ) (BlockIndex.firstBlock (T := Fin D.t) D.m) s
-  have h_row (x : (D.levelPlaces ϑ).ChosenIndex ⊕ (D.levelPlaces ϑ).TwistIndex) (a b : D.Y D.m)
-      (ha : blockNumber D.m a ≠ 0) : g x a b = if a = b then 1 else 0 := by
-    cases x with
-    | inl x =>
-        exact (BlockIndex.firstBlock D.m).coe_extendGL_apply_of_notMem_left (s x)
-          (by rwa [← blockNumber_eq_zero_iff]) b
-    | inr x => rfl
   have h_first (x : (D.levelPlaces ϑ).ChosenIndex) :
       (g (Sum.inl x)).val.submatrix (BlockIndex.firstBlock D.m) (BlockIndex.firstBlock D.m) =
-        (s x).val :=
-    submatrix_extendGL _ (s x)
+        (s x).val := submatrix_extendGL _ (s x)
   have h_tri (x : (D.levelPlaces ϑ).ChosenIndex ⊕ (D.levelPlaces ϑ).TwistIndex) :
-      (g x).val.BlockTriangular (blockNumber D.m) := by
-    -- An entry below the diagonal blocks lies off the diagonal, in a row outside block 0.
-    intro a b hab
-    rw [h_row x a b (Fin.ne_zero_of_lt hab), ite_eq_right fun h_eq : a = b ↦ hab.ne (by rw [h_eq])]
-  have h_block (x : (D.levelPlaces ϑ).ChosenIndex ⊕ (D.levelPlaces ϑ).TwistIndex)
-      (l : Fin D.m) : (g x).val.toSquareBlock (blockNumber D.m) l.succ = 1 := by
-    simp +contextual [← ext_iff, Matrix.one_apply, toSquareBlock_def, h_row]
+      (g x).val.BlockTriangular (blockNumber D.m) :=
+    (firstBlockHom_blockTriangular_and_toSquareBlock ϑ s x).1
+  have h_block (x : (D.levelPlaces ϑ).ChosenIndex ⊕ (D.levelPlaces ϑ).TwistIndex) (l : Fin D.m) :
+      (g x).val.toSquareBlock (blockNumber D.m) l.succ = 1 :=
+    (firstBlockHom_blockTriangular_and_toSquareBlock ϑ s x).2 l
   -- So all the character values in the law of the chain are 1.
   have h_scalar : ∏ x : (D.levelPlaces ϑ).ChosenIndex ⊕ (D.levelPlaces ϑ).TwistIndex,
       ∏ l : Fin D.m, chainTamePart ϑ l ((D.levelPlaces ϑ).placeAt x)

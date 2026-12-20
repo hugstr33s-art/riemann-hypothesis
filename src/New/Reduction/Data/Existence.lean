@@ -657,13 +657,9 @@ set `T` of at least `towerDeg s / log b` infinite places of `E = P.E s` of class
 distinct primes `g 0`, `g 1` in `[b¹⁰, b¹¹]` and a prime `N` with `log N` in the interval of length
 `√(log b)` that starts at `P.logLevelMin`, all `≡ 1` modulo `(q₀ d) ^ (2 (s + 6))`; and integers `α`
 of `K = P.K = ℚ(√-d)` and `β` of `E` with `α ᾱ = g 0 * g 1` and `β β̄ = N`. -/
-lemma Parameters.IsLargeScale.exists_isAdmissibleData {P : Parameters} {x n : ℕ} {W : ℝ}
-    (h_scale : P.IsLargeScale n (log x) W)
-    (h_window : ∀ k : ℕ, 1 < k → ((P.q₀ * P.d : ℕ) : ℝ) ^ k ≤ W ^ (n + 7) →
-      ∀ U ∈ Set.Icc W (W ^ (n + 7)), ∃ p : ℕ,
-        p.Prime ∧ p ≡ 1 [MOD (P.q₀ * P.d) ^ k] ∧ log p ∈ Set.Icc U (U + W)) :
-    ∃ (m r s b : ℕ) (T : Finset (P.Φ s)) (g : Fin 2 → ℕ) (α : 𝓞 P.K) (N : ℕ) (β : 𝓞 (P.E s)),
-      P.IsAdmissibleData x W m r s b T g α N β := by
+private lemma scale_bounds_of_isLargeScale {P : Parameters} {x n : ℕ} {W : ℝ}
+    (h_scale : P.IsLargeScale n (log x) W) :
+    1 ≤ W ∧ 0 < W ∧ 100 ≤ log x ∧ 2e6 * log x ≤ W ∧ (0 : ℝ) < x ∧ W ≤ exp (log x / 2) := by
   have hW_one : 1 ≤ W := h_scale.one_le
   have hW_pos : 0 < W := by linarith
   have hy : 100 ≤ log x := h_scale.hundred_le
@@ -671,6 +667,16 @@ lemma Parameters.IsLargeScale.exists_isAdmissibleData {P : Parameters} {x n : �
   have hx_pos : (0 : ℝ) < x := by linarith [log_le_self x.cast_nonneg]
   have hW_le : W ≤ exp (log x / 2) :=
     (log_le_iff_le_exp hW_pos).1 (by linarith [log_nonneg hW_one, h_scale.log_W_le])
+  exact ⟨hW_one, hW_pos, hy, h_large, hx_pos, hW_le⟩
+
+lemma Parameters.IsLargeScale.exists_isAdmissibleData {P : Parameters} {x n : ℕ} {W : ℝ}
+    (h_scale : P.IsLargeScale n (log x) W)
+    (h_window : ∀ k : ℕ, 1 < k → ((P.q₀ * P.d : ℕ) : ℝ) ^ k ≤ W ^ (n + 7) →
+      ∀ U ∈ Set.Icc W (W ^ (n + 7)), ∃ p : ℕ,
+        p.Prime ∧ p ≡ 1 [MOD (P.q₀ * P.d) ^ k] ∧ log p ∈ Set.Icc U (U + W)) :
+    ∃ (m r s b : ℕ) (T : Finset (P.Φ s)) (g : Fin 2 → ℕ) (α : 𝓞 P.K) (N : ℕ) (β : 𝓞 (P.E s)),
+      P.IsAdmissibleData x W m r s b T g α N β := by
+  obtain ⟨hW_one, hW_pos, hy, h_large, hx_pos, hW_le⟩ := scale_bounds_of_isLargeScale h_scale
   -- ranks and field; `W ≤ m ≤ 2 ^ s ≤ W ^ n` and `q₂ s ^ 2 ≤ W ^ n`
   obtain ⟨m, r, s, hm, hr, hm_mem, hr_mem, -, -, h_pow, hs⟩ :=
     exists_isLeast_two_pow_three_pow (y := log x) (by linarith)

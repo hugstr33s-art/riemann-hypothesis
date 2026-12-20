@@ -230,6 +230,69 @@ lemma exists_stdClassSum_modKernelStdSpace_neg_eq_one {m : ℕ} :
       star_inj.2 (h_sum (G.neg.symm y))
   simpa [← smul_eq_mul, ← smul_def, ← modKernelBilin_apply, ← smul_assoc] using h_star
 
+/-- Cancel the common character factor `c (det x)` after twisting both sides of the split
+`carrierForm` exchange identity. -/
+private lemma carrier_twist_factor {m : ℕ} [NeZero m] (𝔪 : Modulus E) (c : AutChar E)
+    (χ : MulChar 𝔪.ResidueRing ℂ) (γ₁ γ₂ n : ℂ) (x : G E (1 ⊕ᵥ -1 : Fin (2 * m) ⊕ Fin m → ℤˣ))
+    (h_split :
+      stdClassSum (stdLevel E (Fin (2 * m) ⊕ Fin m)) (fun h ↦
+        stdClassSum (stdLevel E (Fin m)) fun g ↦ γ₂ * star γ₁ * (n * (χ 𝔪.normNegOne ^ m)⁻¹ *
+          (modKernelStdSpace (stdSpace E (Fin m)) c 1 𝔪 1 1 (1, g) h *
+            modKernelStdSpace (signedSpace E (1 ⊕ᵥ -1)) (upsilonU1 ^ m) 1 𝔪 (χ ·.det) 1 x h))) =
+        ∫ y : G E (-1), modKernel (stdSpace E (Fin m)).neg (signedSpace E (1 ⊕ᵥ -1))
+          (c * upsilonU1 ^ m) 1 𝔪 1 (∏ τ, variableMinor τ Sum.inr id ^ (2 * m)) y x
+          ∂(stdSpace E (Fin m)).neg.quotMeasure) :
+    γ₂ * star γ₁ * n / χ 𝔪.normNegOne ^ m *
+      stdClassSum (stdLevel E (Fin (2 * m) ⊕ Fin m)) (fun h ↦ carrierCoeff m c h *
+        modKernelStdSpace (signedSpace E (1 ⊕ᵥ -1)) (upsilonU1 ^ m) c 𝔪 (fun y ↦ χ y.det) 1 x h) =
+      carrierForm E m x := by
+  let J := stdSpace E (Fin m)
+  let H := signedSpace E (1 ⊕ᵥ -1 : Fin (2 * m) ⊕ Fin m → ℤˣ)
+  let cx : ℂ := ((c.val x.det : Circle) : ℂ)
+  have hcx_ne : cx ≠ 0 := Circle.coe_ne_zero _
+  have h_mod1 (g : Gf E (Fin m)) (h : Gf E (Fin (2 * m) ⊕ Fin m)) :
+      modKernelStdSpace (stdSpace E (Fin m)) c 1 𝔪 1 1 (1, g) h =
+        modKernelStdSpace (stdSpace E (Fin m)) c 1 (unitModulus E) 1 1 (1, g) h :=
+    modKernel_factor (𝔪 := unitModulus E) le_top 1 _ _ _
+  have h_mod2 (h : Gf E (Fin (2 * m) ⊕ Fin m)) :
+      modKernelStdSpace (signedSpace E (1 ⊕ᵥ -1)) (upsilonU1 ^ m) 1 𝔪 (χ ·.det) 1 x h =
+        cx * modKernelStdSpace (signedSpace E (1 ⊕ᵥ -1)) (upsilonU1 ^ m) c 𝔪 (χ ·.det) 1 x h := by
+    have ht := modKernel_twist H (stdSpace E (Fin (2 * m) ⊕ Fin m)) (upsilonU1 ^ m) 1 𝔪 1 c
+      (χ ·.det) 1 x (1, h)
+    rw [mul_one, one_mul] at ht
+    change modKernel H (stdSpace E (Fin (2 * m) ⊕ Fin m)) (upsilonU1 ^ m) 1 𝔪 (χ ·.det) 1 x (1, h) =
+      cx * modKernel H (stdSpace E (Fin (2 * m) ⊕ Fin m)) (upsilonU1 ^ m) c 𝔪 (χ ·.det) 1 x (1, h)
+    rw [ht]
+    have h1 : (((1 : AutChar E).val (G.det (s := 1) (1, h)) : Circle) : ℂ) = 1 := rfl
+    rw [h1, one_div, mul_inv_cancel_left₀ hcx_ne]
+  have h_mod3 (y : G E (-1)) :
+      modKernel (stdSpace E (Fin m)).neg (signedSpace E (1 ⊕ᵥ -1)) (c * upsilonU1 ^ m) 1 𝔪 1
+          (∏ τ, variableMinor τ Sum.inr id ^ (2 * m)) y x =
+        cx * modKernel (stdSpace E (Fin m)).neg (signedSpace E (1 ⊕ᵥ -1)) (upsilonU1 ^ m) 1
+          (unitModulus E) 1 (∏ τ, variableMinor τ Sum.inr id ^ (2 * m)) y x := by
+    have ht := modKernel_twist J.neg H (upsilonU1 ^ m) 1 𝔪 c 1 1
+      (∏ τ, variableMinor τ Sum.inr id ^ (2 * m)) y x
+    rw [mul_one] at ht
+    rw [mul_comm c, ht]
+    have h1 : (((1 : AutChar E).val y.det : Circle) : ℂ) = 1 := rfl
+    rw [h1, div_one]
+    congr 1
+    exact modKernel_factor (𝔪 := unitModulus E) le_top 1 _ _ _
+  have h_factor : cx * (γ₂ * star γ₁ * n / χ 𝔪.normNegOne ^ m *
+      stdClassSum (stdLevel E (Fin (2 * m) ⊕ Fin m)) (fun h ↦ carrierCoeff m c h *
+        modKernelStdSpace H (upsilonU1 ^ m) c 𝔪 (fun y ↦ χ y.det) 1 x h)) =
+      cx * carrierForm E m x := by
+    rw [carrierForm, lift, ← integral_const_mul]
+    refine Eq.trans ?_ (h_split.trans ?_)
+    · simp_rw [h_mod1, h_mod2, carrierCoeff, div_eq_mul_inv, mul_classSum, classSum_mul]
+      congr 1; funext h
+      rw [mul_classSum, mul_classSum]
+      congr 1; funext g; ring
+    · exact MeasureTheory.integral_congr_ae (.of_forall fun y ↦ by
+        simp only [h_mod3, mul_one]
+        rfl)
+  exact mul_left_cancel₀ hcx_ne h_factor
+
 /-- Let `E` be a CM field and `m = 2e > 0`. There is a constant `C` such that each character `c` of
 `U(1)(𝔸)` of weight 0 that is tame for `(𝔪, χ)` has a `γ` with (a) `‖γ‖ ^ 2 = C / (lValueProd (c⁻¹ υ
 ^ m, m) * lValueProd (c υ ^ e, e))`, and (b) `γ Σ_h carrierCoeff m c h · θ_{υ^m,c}[χ ∘ det, 1](x,
@@ -302,50 +365,7 @@ lemma exists_mul_stdClassSum_eq_carrierForm {m : ℕ} [NeZero m] (hm_even : Even
         ∫ y : G E (-1), modKernel J.neg H (c * upsilonU1 ^ m) 1 𝔪 1
           (∏ τ, variableMinor τ Sum.inr id ^ (2 * m)) y x ∂J.neg.quotMeasure := by
     simpa [h_seesaw] using h_move
-  let cx : ℂ := ((c.val x.det : Circle) : ℂ)
-  have hcx_ne : cx ≠ 0 := Circle.coe_ne_zero _
-  have h_mod1 (g : Gf E (Fin m)) (h : Gf E (Fin (2 * m) ⊕ Fin m)) :
-      modKernelStdSpace J c 1 𝔪 1 1 (1, g) h =
-        modKernelStdSpace J c 1 (unitModulus E) 1 1 (1, g) h :=
-    modKernel_factor (𝔪 := unitModulus E) le_top 1 _ _ _
-  have h_mod2 (h : Gf E (Fin (2 * m) ⊕ Fin m)) :
-      modKernelStdSpace H (upsilonU1 ^ m) 1 𝔪 (χ ·.det) 1 x h =
-        cx * modKernelStdSpace H (upsilonU1 ^ m) c 𝔪 (χ ·.det) 1 x h := by
-    have ht := modKernel_twist H (stdSpace E (Fin (2 * m) ⊕ Fin m)) (upsilonU1 ^ m) 1 𝔪 1 c
-      (χ ·.det) 1 x (1, h)
-    rw [mul_one, one_mul] at ht
-    change modKernel H (stdSpace E (Fin (2 * m) ⊕ Fin m)) (upsilonU1 ^ m) 1 𝔪 (χ ·.det) 1 x (1, h) =
-      cx * modKernel H (stdSpace E (Fin (2 * m) ⊕ Fin m)) (upsilonU1 ^ m) c 𝔪 (χ ·.det) 1 x (1, h)
-    rw [ht]
-    have h1 : (((1 : AutChar E).val (G.det (s := 1) (1, h)) : Circle) : ℂ) = 1 := rfl
-    rw [h1, one_div, mul_inv_cancel_left₀ hcx_ne]
-  have h_mod3 (y : G E (-1)) :
-      modKernel J.neg H (c * upsilonU1 ^ m) 1 𝔪 1
-          (∏ τ, variableMinor τ Sum.inr id ^ (2 * m)) y x =
-        cx * modKernel J.neg H (upsilonU1 ^ m) 1 (unitModulus E) 1
-          (∏ τ, variableMinor τ Sum.inr id ^ (2 * m)) y x := by
-    have ht := modKernel_twist J.neg H (upsilonU1 ^ m) 1 𝔪 c 1 1
-      (∏ τ, variableMinor τ Sum.inr id ^ (2 * m)) y x
-    rw [mul_one] at ht
-    rw [mul_comm c, ht]
-    have h1 : (((1 : AutChar E).val y.det : Circle) : ℂ) = 1 := rfl
-    rw [h1, div_one]
-    congr 1
-    exact modKernel_factor (𝔪 := unitModulus E) le_top 1 _ _ _
-  have h_factor : cx * (γ₂ * star γ₁ * n / χ 𝔪.normNegOne ^ m *
-      stdClassSum (stdLevel E (Fin (2 * m) ⊕ Fin m)) (fun h ↦ carrierCoeff m c h *
-        modKernelStdSpace H (upsilonU1 ^ m) c 𝔪 (fun y ↦ χ y.det) 1 x h)) =
-      cx * carrierForm E m x := by
-    rw [carrierForm, lift, ← integral_const_mul]
-    refine Eq.trans ?_ (h_split.trans ?_)
-    · simp_rw [h_mod1, h_mod2, carrierCoeff, div_eq_mul_inv, mul_classSum, classSum_mul]
-      congr 1; funext h
-      rw [mul_classSum, mul_classSum]
-      congr 1; funext g; ring
-    · exact MeasureTheory.integral_congr_ae (.of_forall fun y ↦ by
-        simp only [h_mod3, mul_one]
-        rfl)
-  exact mul_left_cancel₀ hcx_ne h_factor
+  exact carrier_twist_factor E 𝔪 c χ γ₁ γ₂ n x h_split
 
 end Carrier
 

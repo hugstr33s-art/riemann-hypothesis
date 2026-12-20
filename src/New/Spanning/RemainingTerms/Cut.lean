@@ -601,26 +601,44 @@ lemma IsKernelExtension.card_add_eq_finrank [Fintype τ] {P : Type} [Fintype P] 
 
 end
 
-/-- **The splitting.** Let `γ` be a term of cell rank `j` over the classes `c`, `c'` with reduction
-`s`, where `s` is compatible with the unipotent character (`S.Agrees s`). Let `x` be a natural
-number that is at most the norm `S.meetNorm s` of the product of the places with `S.MeetsAt s`, and
-that is `1` unless `j = ϱ + 1` and the links of `γ` and `γ'` are equal. Then there is a
-`LinkSplitting`, which consists of the following. Its `complCols` are a basis of a complement of the
-intersection of the two links in the link of `γ`, of rank `S.linkCorank γ γ'`, the codimension of
-the intersection. Its `complLattice` is a lattice in the complement whose basis vectors have
-integral lifts modulo the intersection. The part `S.commonPart c c' γ γ'` of the lattice `L_γ` of
-the term that is common to the two links is a full lattice in `commonLink γ γ'`. Finally
-`(t * d * x) ^ 2 * D ≤ 𝗀* ^ 2`. Here `t` is the torsion index `S.torsionIndex` of the matrix of
-`γ` in the bases of the lattices of `c` and `c'`, `d` is the discriminant of the common part, `D` is
-the squared discriminant of the lattice in the complement, and the gauge
-`𝗀* = S.levelGauge j c c' γ` is a power of the congruence level `M` times `S.minorGauge j c c'
-γ / (S.N ^ f * S.minorNorm j γ)` times the larger of `S.termDiscNorm γ` and
-`S.N ^ f * S.minorNorm j γ`, with `f` the number of infinite places. -/
-theorem nonempty_linkSplitting {c c' : S.Classes} {γ : S.G E} {j : Fin (𝔰.ϱ + 2)} {s : S.ResidueGL}
-    {x : ℕ} (hs : S.Agrees s) (h_term : γ ∈ S.termsOver c s c')
-    (h_cell : S.HasCellRank j γ) (γ' : S.G E) (hx : x ≤ S.meetNorm s)
-    (h_top : x ≠ 1 → 𝔰.ϱ < j) (h_corank : x ≠ 1 → S.linkCorank γ γ' = 0) :
-    Nonempty (S.LinkSplitting c c' j x γ γ' (S.linkCorank γ γ')) := by
+/-- Three-part orthogonal flag decomposing `link γ` along `link γ ⊓ link γ'` and the kernel of
+the two `z`-forms, bundling the 13 variables previously threaded across `nonempty_linkSplitting`. -/
+private structure OrthogonalLinkFlag {c c' : S.Classes} {γ : S.G E} {j : Fin (𝔰.ϱ + 2)}
+    (γ' : S.G E) where
+  t : ℕ
+  r : ℕ
+  i : ℕ
+  m : Matrix (𝔰.MiddleIndex ⊕ 𝔰.MiddleIndex) (Fin t) E
+  u : Matrix (𝔰.MiddleIndex ⊕ 𝔰.MiddleIndex) (Fin r) E
+  y : Matrix (𝔰.MiddleIndex ⊕ 𝔰.MiddleIndex) (Fin i) E
+  hm_link : colSpan m ≤ link γ
+  hm_span : colSpan m = link γ ⊓ link γ' ⊓ (zRowBlockDiagonal (S.ratMiddle E)).mulVecLin.ker
+  hm_forms : zRowBlockDiagonal (S.ratMiddle E) * m = 0
+  hu : IsKernelExtension (mᴴ * S.linkMetric) m (link γ ⊓ link γ') u
+  hmu_span : colSpan (fromCols m u) = link γ ⊓ link γ'
+  hy : IsKernelExtension ((fromCols m u)ᴴ * S.linkMetric) (fromCols m u) (link γ) y
+  f : GL ((Fin t ⊕ Fin r) ⊕ Fin i) (𝔸f E)
+  a : GL (Fin t) (𝔸f E)
+  v₀ : GL (Fin r) (𝔸f E)
+  z₀ : Matrix (Fin t) (Fin r) (𝔸f E)
+  v : GL (Fin i) (𝔸f E)
+  z : Matrix (Fin t ⊕ Fin r) (Fin i) (𝔸f E)
+  hf_disc : S.torsionIndex (S.translateByClassReps c c' γ) ^ 2 *
+      S.linkDiscSq (fromCols (fromCols m u) y) f ≤
+    (S.M ^ (2 * min 𝔰.ϱ j * numInfPlaces E) * S.minorGauge j c c' γ / S.N ^ numInfPlaces E) ^ 2
+  h_split : S.linkDiscSq m a * S.linkDiscSq u v₀ * S.linkDiscSq y v =
+    S.linkDiscSq (fromCols (fromCols m u) y) f
+  hv_lifts : HasLevelLifts c γ (finAdeleMatrix (fromCols m u) * z + finAdeleMatrix y * v.val)
+  hv₀_lifts : HasLevelLifts c γ (finAdeleMatrix m * z₀ + finAdeleMatrix u * v₀.val)
+  h_lattice : IsLatticeOfRank (finrank E (commonLink γ γ')) (S.commonPart c c' γ γ')
+  hm_disc : discriminant (finrank E (commonLink γ γ')) (S.commonPart c c' γ γ') ^ 2 ≤
+    S.linkDiscSq m a
+  h_rank₁ : finrank E (commonLink γ γ') + r = finrank E ↥(link γ ⊓ link γ')
+  hi_eq : i = S.linkCorank γ γ'
+
+private lemma exists_orthogonalLinkFlag {c c' : S.Classes} {γ : S.G E} {j : Fin (𝔰.ϱ + 2)}
+    {s : S.ResidueGL} (h_term : γ ∈ S.termsOver c s c') (h_cell : S.HasCellRank j γ)
+    (γ' : S.G E) : Nonempty (S.OrthogonalLinkFlag (c := c) (c' := c') (γ := γ) (j := j) γ') := by
   -- Take a basis of `link γ` in three orthogonal parts: `m` spans the kernel of the two `z`-forms
   -- in the intersection of the links, `m` and `u` span the intersection, and `y` completes them.
   -- The discriminant of the lattice of the link is the product of those of three graded pieces.
@@ -661,9 +679,42 @@ theorem nonempty_linkSplitting {c c' : S.Classes} {γ : S.G E} {j : Fin (𝔰.ϱ
   have h_rank₁ : finrank E (commonLink γ γ') + r = finrank E ↥(link γ ⊓ link γ') := by
     simpa [← h_rank₀] using hu.card_add_eq_finrank
   have h_rank₂ : t + r + i = 𝔰.k + 1 := by simpa [finrank_link] using hy.card_add_eq_finrank
-  obtain rfl : i = S.linkCorank γ γ' := by
+  have hi_eq : i = S.linkCorank γ γ' := by
     rw [linkCorank]
     omega
+  exact ⟨{
+    t, r, i, m, u, y, hm_link, hm_span, hm_forms, hu, hmu_span, hy, f, a, v₀, z₀, v, z,
+    hf_disc,
+    h_split := by rw [h_split₁, h_split₂]
+    hv_lifts := hv
+    hv₀_lifts := hv₀
+    h_lattice, hm_disc, h_rank₁, hi_eq }⟩
+
+/-- **The splitting.** Let `γ` be a term of cell rank `j` over the classes `c`, `c'` with reduction
+`s`, where `s` is compatible with the unipotent character (`S.Agrees s`). Let `x` be a natural
+number that is at most the norm `S.meetNorm s` of the product of the places with `S.MeetsAt s`, and
+that is `1` unless `j = ϱ + 1` and the links of `γ` and `γ'` are equal. Then there is a
+`LinkSplitting`, which consists of the following. Its `complCols` are a basis of a complement of the
+intersection of the two links in the link of `γ`, of rank `S.linkCorank γ γ'`, the codimension of
+the intersection. Its `complLattice` is a lattice in the complement whose basis vectors have
+integral lifts modulo the intersection. The part `S.commonPart c c' γ γ'` of the lattice `L_γ` of
+the term that is common to the two links is a full lattice in `commonLink γ γ'`. Finally
+`(t * d * x) ^ 2 * D ≤ 𝗀* ^ 2`. Here `t` is the torsion index `S.torsionIndex` of the matrix of
+`γ` in the bases of the lattices of `c` and `c'`, `d` is the discriminant of the common part, `D` is
+the squared discriminant of the lattice in the complement, and the gauge
+`𝗀* = S.levelGauge j c c' γ` is a power of the congruence level `M` times `S.minorGauge j c c'
+γ / (S.N ^ f * S.minorNorm j γ)` times the larger of `S.termDiscNorm γ` and
+`S.N ^ f * S.minorNorm j γ`, with `f` the number of infinite places. -/
+theorem nonempty_linkSplitting {c c' : S.Classes} {γ : S.G E} {j : Fin (𝔰.ϱ + 2)} {s : S.ResidueGL}
+    {x : ℕ} (hs : S.Agrees s) (h_term : γ ∈ S.termsOver c s c')
+    (h_cell : S.HasCellRank j γ) (γ' : S.G E) (hx : x ≤ S.meetNorm s)
+    (h_top : x ≠ 1 → 𝔰.ϱ < j) (h_corank : x ≠ 1 → S.linkCorank γ γ' = 0) :
+    Nonempty (S.LinkSplitting c c' j x γ γ' (S.linkCorank γ γ')) := by
+  obtain ⟨F⟩ := exists_orthogonalLinkFlag h_term h_cell γ'
+  obtain ⟨t, r, i, m, u, y, hm_link, hm_span, hm_forms, hu, hmu_span, hy, f, a, v₀, z₀, v, z,
+    hf_disc, h_split, hv, hv₀, h_lattice, hm_disc, h_rank₁, hi_eq⟩ := F
+  subst hi_eq
+  set k : S.GFin := S.translateByClassReps c c' γ
   -- The part `u` has rank `r ≤ 2`, and the two `z`-forms are injective on its span.
   have hr_le : r ≤ 1 + (j - 𝔰.ϱ) :=
     Nat.le_of_add_le_add_left (h_rank₁.trans_le (h_cell.finrank_link_inf_le γ'))
@@ -704,7 +755,7 @@ theorem nonempty_linkSplitting {c c' : S.Classes} {γ : S.G E} {j : Fin (𝔰.ϱ
       have hy_nonneg : 0 ≤ S.linkDiscSq y v := mul_nonneg (abs_nonneg _) (sq_nonneg _)
       gcongr
     _ = S.torsionIndex k ^ 2 * S.linkDiscSq ((m.fromCols u).fromCols y) f * G ^ 2 := by
-      rw [← h_split₂, ← h_split₁]
+      rw [← h_split]
       ring
     _ ≤ (S.M ^ (2 * min 𝔰.ϱ j * numInfPlaces E) * S.minorGauge j c c' γ /
         S.N ^ numInfPlaces E) ^ 2 * G ^ 2 := by gcongr

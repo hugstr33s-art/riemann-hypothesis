@@ -189,6 +189,22 @@ frame vectors and `c_G = openCellConst = vol U(k)² / (vol U(k + 2ϱ + 1) vol U(
 `(|κ_v| ^ (2ϱ + 1) / (M N)) ^ (k - n⁷)` with `κ_v = S.realM v`. It is at most `b ^ (n⁹ f)` times
 `dim * identitySecondMoment * unipotentCovolume²`. Here `identitySecondMoment` is the order of the
 reduction of the Bessel subgroup times the number of classes times `dim`. -/
+private lemma energy_place_factor_le_b_pow [S.IsAdmissible] {s Q : ℝ}
+    (hs : 1 ≤ s) (hQ : 1 ≤ Q) (hb : 1 ≤ S.b) (hM : (1 : ℝ) ≤ S.M)
+    (hx_inv : (Q ^ (2 * 𝔰.ϱ + 1) / (S.M * S.N))⁻¹ ≤ S.b ^ 23 * S.b ^ (60 * 𝔰.n)) :
+    (2 / s ^ 2) ^ (𝔰.n + 2 * 𝔰.ϱ ^ 2) * (s / s ^ (2 * 𝔰.ϱ)) /
+        (2 * S.M ^ (𝔰.ϱ * (2 * 𝔰.ϱ + 1))) *
+      (Q ^ (2 * 𝔰.ϱ + 1) / (S.M * S.N))⁻¹ ^ 𝔰.n ^ 7 ≤ S.b ^ 𝔰.n ^ 9 := by
+  have h_two : 2 / s ^ 2 ≤ S.b := (div_le_self zero_le_two (one_le_pow₀ hs)).trans two_le_b
+  have h_s : s / s ^ (2 * 𝔰.ϱ) ≤ 1 :=
+    div_le_one_of_le₀ (le_self_pow₀ hs (by grind [S.ten_pow_five_le_varrho])) (by positivity)
+  grw [div_le_self (by positivity) (by bound), h_two, h_s, hx_inv, mul_one, ← pow_add, ← pow_mul,
+    ← pow_add]
+  refine pow_le_pow_right₀ hb ?_
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, 𝔰.ϱ = 10 ^ 5 + m := exists_add_of_le S.ten_pow_five_le_varrho
+  simp only [Shape.n, hm]
+  lia
+
 lemma scaledSiegelConst_mul_decayConst_le [S.IsAdmissible] :
     S.scaledSiegelConst * (volÔ E ^ 𝔰.n * (Fintype.card S.BesselCoord / S.frameScaleProd) ^ 2 /
         𝔰.openCellConst ^ Core.numInfPlaces E) * S.decayConst ≤
@@ -246,19 +262,9 @@ lemma scaledSiegelConst_mul_decayConst_le [S.IsAdmissible] :
     field [(volU_pos _).ne']
   -- Those factors are at most `b ^ n⁹`: `2 / s²` is at most `b`, `s / s^(2ϱ)` at most `1` and
   -- `x⁻¹` at most a power of `b`.
-  have h_factor : (2 / s ^ 2) ^ (𝔰.n + 2 * 𝔰.ϱ ^ 2) * (s / s ^ (2 * 𝔰.ϱ)) /
-      (2 * S.M ^ (𝔰.ϱ * (2 * 𝔰.ϱ + 1))) * x⁻¹ ^ 𝔰.n ^ 7 ≤ S.b ^ 𝔰.n ^ 9 := by
-    have h_two : 2 / s ^ 2 ≤ S.b := (div_le_self zero_le_two (one_le_pow₀ hs)).trans two_le_b
-    have h_s : s / s ^ (2 * 𝔰.ϱ) ≤ 1 :=
-      div_le_one_of_le₀ (le_self_pow₀ hs (by grind [S.ten_pow_five_le_varrho])) (by positivity)
-    have h_inv : x⁻¹ ≤ S.b ^ 23 * S.b ^ (60 * 𝔰.n) := by
-      grw [inv_div, div_le_self (by positivity) (one_le_pow₀ hQ), S.M_le_b_pow, S.N_le]
-    grw [div_le_self (by positivity) (by bound), h_two, h_s, h_inv, mul_one, ← pow_add, ← pow_mul,
-      ← pow_add]
-    refine pow_le_pow_right₀ hb ?_
-    obtain ⟨m, hm⟩ : ∃ m : ℕ, 𝔰.ϱ = 10 ^ 5 + m := exists_add_of_le S.ten_pow_five_le_varrho
-    simp only [Shape.n, hm]
-    lia
+  have h_inv : x⁻¹ ≤ S.b ^ 23 * S.b ^ (60 * 𝔰.n) := by
+    grw [inv_div, div_le_self (by positivity) (one_le_pow₀ hQ), S.M_le_b_pow, S.N_le]
+  have h_factor := energy_place_factor_le_b_pow hs hQ hb hM h_inv
   rw [h_left, h_right, pow_mul, mul_left_comm, ← mul_pow, h_place, mul_comm B]
   gcongr
 
