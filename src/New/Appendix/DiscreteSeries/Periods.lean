@@ -542,9 +542,6 @@ private lemma integrable_and_measure_ball_le {ι : Type} [Fintype ι] [Decidable
   have h_small_fin : ν Small ≠ ⊤ := measure_ball_ne_top_of_isProperMap ν hJ _
   have h_cover : ν Large ≤ ENNReal.ofReal (β ^ (16 * N)) * ν Small :=
     measure_large_ball_le_pow_mul_small_ball ν J hβ
-  have h_cover_real : ν.real Large ≤ β ^ (16 * N) * ν.real Small := by
-    simpa [measureReal_def, ENNReal.toReal_ofReal (by positivity : 0 ≤ β ^ (16 * N))] using
-      ENNReal.toReal_mono (by finiteness) h_cover
   have h_large_fin : ν Large ≠ ⊤ := ne_top_of_le_ne_top (by finiteness) h_cover
   have h_int : ν.real Small / 4 ≤ 2 * ‖∫ s, f s ∂ν‖ +
       6 * β⁻¹ ^ (50 * N) * (16 ^ (9 * N) * ν.real Large) := by
@@ -553,7 +550,11 @@ private lemma integrable_and_measure_ball_le {ι : Type} [Fintype ι] [Decidable
       (fun s hs ↦ (norm_le_norm_add_norm_sub' _ 1).trans (by
         simpa only [norm_one] using add_le_add (show 1 ≤ β by linarith) hs)) h_large_fin]
   exact ⟨hf_int, (ENNReal.le_ofReal_iff_toReal_le h_large_fin (by positivity)).2 <|
-    le_pow_mul_of_le hβ16 hN_pos measureReal_nonneg (norm_nonneg _) h_cover_real h_int⟩
+    le_pow_mul_of_le hβ16 hN_pos measureReal_nonneg (norm_nonneg _)
+      (by
+        simpa [measureReal_def, ENNReal.toReal_ofReal (by positivity : 0 ≤ β ^ (16 * N))] using
+          ENNReal.toReal_mono (by finiteness) h_cover)
+      h_int⟩
 
 /-- **Laplace's method.** Let `j : S →* U(ε) × U(η)` and `φ` satisfy `IsLaplaceDatum` with `B ≥ 1`:
 the weight of the lowest `K`-type of `l` is `0` at the indices `e (inl x)`, `x : X`, and decreases

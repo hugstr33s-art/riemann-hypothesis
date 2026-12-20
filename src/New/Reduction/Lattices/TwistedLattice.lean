@@ -384,8 +384,8 @@ lemma norm_pow_mul_det_gram_le {n n' : ℕ} {y : Fin n → V}
   let U : Matrix (Fin n) (Fin n) ℂ := u'.map (↑)
   let W : Matrix (Fin n) (Fin n) ℂ := u.map (↑)
   have hU : (ι.prime : ℝ) ^ (-a) ≤ ‖ι.iso (star U.det)‖ := by
-    have hdet : U.det = (u'.det : ℂ) := (ι.bar.valuationSubring.subtype.map_det u').symm
-    simpa [hdet] using hu'.le_norm_det
+    simpa [show U.det = (u'.det : ℂ) from (ι.bar.valuationSubring.subtype.map_det u').symm]
+      using hu'.le_norm_det
   have hW : (ι.prime : ℝ) ^ (-a) ≤ ‖ι.iso W.det‖ := by
     have hdet : W.det = (u.det : ℂ) := (ι.valuationSubring.subtype.map_det u).symm
     simpa [hdet] using hu.le_norm_det

@@ -504,7 +504,6 @@ theorem isMulLeftInvariant_haar_inv [WeilData E] [P : IntegralPlace (LocProd T)]
     exists_orthonormal_Ô (E := E) S.isUnimodular_latticeMiddle.splitGram
   let c : Gf E 𝔰.BesselIndex ≃* S.GFin := U.conj k hkJ
   have hc : Continuous c := .subtype_mk (by fun_prop) _
-  have h_pr : Continuous (S.toPlaces T) := U.continuous_map
   let π : Gf E 𝔰.BesselIndex →* (S.latticeMiddle (LocProd T)).G := (S.toPlaces T).comp c.toMonoidHom
   let X : Set (Gf E 𝔰.BesselIndex) := {g | S.IsIntegralOff T (c g)}
   have hX : IsOpen X := (isOpen_intGL (isOpen_integralOff T)).preimage_val.preimage hc
@@ -526,7 +525,7 @@ theorem isMulLeftInvariant_haar_inv [WeilData E] [P : IntegralPlace (LocProd T)]
       (volume (stdLevel E 𝔰.BesselIndex : Set (Gf E 𝔰.BesselIndex)) •
         (haar (G := (S.latticeMiddle (LocProd T)).G)).inv).IsMulLeftInvariant := by
     rw [← h_int]
-    have hπ : Measurable π := (h_pr.comp hc).measurable
+    have hπ : Measurable π := ((U.continuous_map : Continuous (S.toPlaces T)).comp hc).measurable
     exact isMulLeftInvariant_measure_smul_inv volume haar (π := π) hπ hX.measurableSet
       h_lift P.measurableSet_unitaryLevel
   simpa using h_inv

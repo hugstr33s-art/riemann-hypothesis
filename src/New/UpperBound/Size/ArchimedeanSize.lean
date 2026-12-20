@@ -275,8 +275,6 @@ lemma sum_rowSizeSum_le :
       rw [← D.exp_logX, ← D.exp_logB]
       exact exp_le_exp.mpr (by scale_arith D) : (D.natX : ℝ) ≤ D.natB)
   have h_pos : 0 < D.logB := HasLogBound.pos D
-  have h_period : 0 ≤ log (D.M / P.bigOmega D.towerExp) :=
-    (by positivity : 0 ≤ 20 * D.logB).trans D.log_M_div_bigOmega_mem_Icc.1
   -- The actual row length is bounded by the reference length plus its slack.
   have h_row (j : ℕ) (hj : j < D.m) (τ : D.Φ) (i : ℕ) :=
     D.diagramWeight_le_rowMainLength_add_rowSlack hj τ i
@@ -290,7 +288,8 @@ lemma sum_rowSizeSum_le :
       (fun j τ i ↦ diagramWeight (rankAt fun _ : D.Φ ↦ D.X (j + 1)) D.columnCount (τ, i))
       (x := D.natX) (x₁ := D.natX₁) (b := D.natB) (g := D.halfGap) (k := D.k)
       hm hx₁ hxb
-      h_logB h_period (by rw [h_log]; exact D.log_M_div_bigOmega_mem_Icc.2)
+      h_logB ((by positivity : 0 ≤ 20 * D.logB).trans D.log_M_div_bigOmega_mem_Icc.1)
+      (by rw [h_log]; exact D.log_M_div_bigOmega_mem_Icc.2)
       (fun j hj ↦ by
         have h_upper := D.hasLogUpper_of_le (D.n_mono hj.le)
         exact D.nat_le_of_hasLogBound)

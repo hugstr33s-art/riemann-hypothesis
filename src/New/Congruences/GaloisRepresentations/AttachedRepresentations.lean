@@ -646,6 +646,12 @@ theorem IsConjSelfDual.twist_avatar {R : GalRep ℓ D.E m} {k : ℕ} {a : AutCha
       cyclotomicInv ℓ D.E (PadicAlgCl ℓ) g ^ (k - 1) * (R g⁻¹).val.trace := hR.trace_conj g
   simp [h_exp, h_trace, hμ_conj, zpow_sub₀, field, Units.smul_def, cyclotomicInv]
 
+private lemma apply_eq_one_of_not_chosen {α : Type*} {R : α → Type*} [∀ a, One (R a)]
+    {P : α → Prop} {Q : Prop} {f : ∀ a, R a} {a : α} (hPQ : P a → Q)
+    (hf : ∀ b, ¬P b → f b = 1) (ha : ¬Q) :
+    f a = 1 :=
+  hf a fun hp ↦ ha (hPQ hp)
+
 /-- Let the descent pair `O` with some polynomials `d` form a lift setting for `ϑ`, so that the
 places `O.chosenPlace i` are chosen. Let `R` be a representation of a type: conjugate self-dual of
 twist `1 - k`, with jumps `J` and level `S`, inertia at `O.chosenPlace i` acting through the roots
@@ -689,9 +695,11 @@ theorem IsRepOfType.twist_avatar {O : DescentPair D.E r n} {ϑ : D.Twist}
         hμ_jumps : HasJumpsAt μ₁ A fun τ : D.E →+* ℂ ↦ {-θ.infinityType τ}, -⟩ := h_compat hA
     refine ⟨hR_fin.twist h_twist hμ_fin, hR_jumps.twist h_twist hμ_jumps, fun hv_off ↦ ?_⟩
     -- Off `p₀ p₁` neither `v` nor its conjugate is chosen, so `θ` is unramified at `v`.
-    have hψ_v : ψ v = 1 := hψ_off v fun h_chosen ↦ hv_off h_chosen.mem_placesAboveM
+    have hψ_v : ψ v = 1 :=
+      apply_eq_one_of_not_chosen (a := v) (fun h ↦ Data.IsChosen.mem_placesAboveM h) hψ_off hv_off
     have hψ_star : ψ (star v) = 1 :=
-      hψ_off (star v) fun h_chosen ↦ hv_off (star_mem_placesAboveM.1 h_chosen.mem_placesAboveM)
+      apply_eq_one_of_not_chosen (a := star v)
+        (fun h ↦ star_mem_placesAboveM.1 (Data.IsChosen.mem_placesAboveM h)) hψ_off hv_off
     have h_unr : CharUnramifiedAt θ.character v :=
       ha.charUnramifiedAt_toAlgebraic hψ_v hψ_star k' j
     obtain ⟨hμ_good : IsGoodAt μ₁ A, -⟩ := h_compat.isSphericalAbove_of_unramified h_unr hA

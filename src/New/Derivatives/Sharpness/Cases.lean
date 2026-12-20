@@ -565,6 +565,12 @@ lemma leastValLE_six_of_isNearPair (D : Data P) {p : ℕ} [Fact p.Prime] [PadicP
   exact (P.cmCurve.leastValLE_six_of_isCouplingFamily h_inert (D.norm_resolutionForms_le_one hw)
     hϖ h_lam_unit h_normal (D.isCouplingFamily_of_isNearPair hk he) j).2
 
+private lemma sum_ite_cast_eq_sum_univ {α : Type*} [Fintype α] [DecidableEq α]
+    (s : Finset α) (f : α → ℕ) :
+    ∑ a ∈ s, ((if a ∈ s then f a else 0 : ℕ) : ℝ) =
+      ∑ a : α, ((if a ∈ s then f a else 0 : ℕ) : ℝ) :=
+  Finset.sum_subset (Finset.subset_univ _) fun _ _ ha ↦ by simp [ha]
+
 /-- Let `D` be admissible data for the parameters `P`, with the CM field `E = D.E` and its places
 `τ ∈ D.Φ`, and `p ≤ k = D.k` a prime that does not split in `ℚ(√-d)`, `d = P.d`, with `ℂ` read in
 `ℂ_p` by the homomorphism `ιₚ` of `PadicPlace p`. Let `w` be a tight frame of length `M = D.M` with
@@ -607,7 +613,7 @@ lemma leastValLE_twelve_localPrimeSumTotal_of_le (D : Data P) {p : ℕ} [hp : Fa
       (γ * l.degree - ∑ τ : D.Φ, (j τ : ℝ) - valFactorial p ν' - valFactorial p ν'' -
         valFactorial p η) := by
     have h_j : ∑ τ ∈ Φ₀, (j τ : ℝ) = ∑ τ : D.Φ, (j τ : ℝ) :=
-      sum_subset (subset_univ _) fun τ _ hτ ↦ cast_eq_zero.2 (ite_eq_right hτ)
+      sum_ite_cast_eq_sum_univ Φ₀ _
     rw [← h_j, h_decomp]
     refine (h_couple.add (P.cmCurve.leastValLE_of_unit_coefficients c h_unit η)).mono (le_of_eq ?_)
     rw [map_add _ _ η, cast_add]

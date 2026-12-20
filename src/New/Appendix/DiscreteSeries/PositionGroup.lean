@@ -747,9 +747,6 @@ theorem IsSteep.exists_volume_le_mul_norm_integral_dsCoeff [Nonempty n] {B β : 
   have h_proper : IsProperMap fun g : USign ε ↦ (j g).1 :=
     (Homeomorph.smul (ConjAct.toConjAct w)).isProperMap.comp isProperMap_inl
   have h_zero (x : X) : (-l).lowestKType (e (Sum.inl x)) = 0 := by simp [h_steep.weight_eq_zero]
-  have h_lowers (g : USign ε) :
-      LowersFlag 0 v (((j g).1 : Matrix (n ⊕ Unit) (n ⊕ Unit) ℂ) - 1) 0 :=
-    lowersFlag_conj_inl_sub_one hw g
   have h_induces (g : USign ε) : InducesOn 0 v i₀
       (((j g).1 : Matrix (n ⊕ Unit) (n ⊕ Unit) ℂ) - 1) (((j g).2 : Matrix n n ℂ) - 1) :=
     inducesOn_conj_inl_sub_one hw g
@@ -760,7 +757,7 @@ theorem IsSteep.exists_volume_le_mul_norm_integral_dsCoeff [Nonempty n] {B β : 
     hP.period_lower_bound_of_surjective h_steep' hB h_steep.sign_inl h_zero
       (fun i ↦ mod_cast (h_mem i).left) (fun i _ _ ↦ (h_mem i).right) hl'.neg hl.neg
       (by simpa using hL') (by simpa using hL) hβ hn hh volume h_proper
-      (fun _ ↦ hP.exists_conj_inl_eq hw) h_lowers h_induces
+      (fun _ ↦ hP.exists_conj_inl_eq hw) (lowersFlag_conj_inl_sub_one hw) h_induces
   -- The function `laplaceIntegrand` is the integrand of the pairing, and the ball `‖g - 1‖ ≤ 1`
   -- lies in the set whose volume `h_period` bounds.
   have h_ball : {g : USign ε | ‖(g : Matrix n n ℂ) - 1‖ ≤ 1} ⊆ Large :=

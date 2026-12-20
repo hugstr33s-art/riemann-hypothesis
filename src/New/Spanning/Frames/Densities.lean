@@ -488,6 +488,23 @@ measurable, `ρ` is a.e. finite and `ζ` is carried by
 `F.partialCorrelationProduct (b + 1)` for the twist `weylRatio b p q` and the element
 `weylElem b p * v c`. Then `Ψ` is integrable, and its integral is `t` times the form
 `F.floorForm b p q W (φ ∘ Z)`. -/
+private lemma integral_withDensity_smul_eq_of_integral_eq {α β γ δ ε : Type*}
+    [MeasurableSpace α] [MeasureSpace β] [MeasurableSpace γ]
+    [MeasurableSpace δ] [MeasurableSpace ε]
+    {ν : Measure α} {μ₁ : Measure γ} {μ₂ : Measure δ} {μ₃ : Measure ε}
+    [SFinite ν] [SFinite μ₁] [SFinite μ₂] [SFinite μ₃]
+    {ρ : β → ℝ≥0∞} (hρm : Measurable ρ) (hρ : ∀ᵐ c : β, ρ c < ∞)
+    [SFinite (volume.withDensity ρ)]
+    {s : α × β → ℂ} {f : (γ × δ) × ε → ℂ}
+    (hs_int : Integrable s (ν.prod (volume.withDensity ρ)))
+    (hf_int : Integrable f ((μ₁.prod μ₂).prod μ₃))
+    (h_eq : ∫ z, s z ∂ν.prod (volume.withDensity ρ) = ∫ z, f z ∂(μ₁.prod μ₂).prod μ₃) :
+    ∫ c : β, (ρ c).toReal • ∫ z : α, s (z, c) ∂ν =
+      ∫ z : γ, ∫ σ : δ, ∫ τ : ε, f ((z, σ), τ) ∂μ₃ ∂μ₂ ∂μ₁ := by
+  rwa [integral_prod_symm _ hs_int, integral_prod _ hf_int,
+    integral_prod _ hf_int.integral_prod_left,
+    integral_withDensity_eq_integral_toReal_smul hρm hρ] at h_eq
+
 lemma PlaceData.integrable_and_integral_succ_eq_mul_floorForm {W : T.G → EuclideanSpace ℂ I}
     (Γ : Gauge F) (hW : F.IsCut W) (b : Fin 𝔰.n) {ζ : Measure T.G} [SFinite ζ] {v : A → T.G}
     {ρ : A → ℝ≥0∞} {Ψ φ : A → ℂ} {t : ℂ} (hφ : Measurable φ) (hφ_le : ∀ c : A, ‖φ c‖ ≤ 1)
@@ -596,11 +613,8 @@ lemma PlaceData.integrable_and_integral_succ_eq_mul_floorForm {W : T.G → Eucli
   · -- The integrals of `succTerm` and `formTerm` are equal; Fubini gives the two sides.
     have h_fubini : ∫ c : A, (ρ c).toReal • ∫ z : T.G × T.G, succTerm (z, c) ∂ν =
         ∫ z : T.G × T.G, ∫ σ : T.G, ∫ τ : T.G, formTerm ((z, σ), τ) ∂F.floorMeasure b
-          ∂F.floorMeasure b ∂F.groupMeasure.prod (F.partialGroupMeasure 0 b) := by
-      have h_eq : ∫ z, succTerm z ∂μ_succ = ∫ z, formTerm z ∂μ_form := h_law.integral_eq
-      rwa [integral_prod_symm _ h_succ_int, integral_prod _ h_form_int,
-        integral_prod _ h_form_int.integral_prod_left,
-        integral_withDensity_eq_integral_toReal_smul hρm hρ] at h_eq
+          ∂F.floorMeasure b ∂F.groupMeasure.prod (F.partialGroupMeasure 0 b) :=
+      integral_withDensity_smul_eq_of_integral_eq hρm hρ h_succ_int h_form_int h_law.integral_eq
     calc ∫ c : A, Ψ c
       _ = t * ((F.headDensity b p q).toReal *
           ∫ c : A, (ρ c).toReal • ∫ z : T.G × T.G, succTerm (z, c) ∂ν) := by

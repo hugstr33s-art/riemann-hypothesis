@@ -672,6 +672,11 @@ private lemma gen_sub_single_mem_map_tiedRows [Fintype W] [DecidableEq G]
   rw [h_row]
   exact mem_map_of_mem (coordRows_gen_sub_single_mem_tiedRows u hz (inr (inr g)))
 
+private lemma orderHom_eq_or_lt {α β : Type*} [Preorder α] [PartialOrder β]
+    (f : α →o β) {i j : α} {e : β} (hij : i < j) (hj : f j = e) :
+    f i = e ∨ f i < e :=
+  ((f.mono hij.le).trans_eq hj).eq_or_lt
+
 /-- The Fitting block of one character `ξ e`. Let `u x` (`x : Y`) be matrix representations of the
 group `G` over `O`, a discrete valuation ring with valuation `v`, let `gen` list the `δ w` and the
 members of `s₀` and of `s` (`ribetGenerators`), with `u x g - 1 = ∑ z g i (u x (gen i) - 1)` for all
@@ -733,7 +738,7 @@ lemma exists_mem_fittingIdeal_character [DVR O] [Fintype J] [LinearOrder J] [Dec
     (fun j ↦ h_tie (j, true)) (fun j ↦ h_tie (j, false)) fun j hj i hij ↦ ?_
   -- An earlier variable `X i` has type `e`, or it lies in the colon ideal.
   have hj_type : ty j = e := by simpa using hj
-  obtain h_eq | h_lt : ty i = e ∨ ty i < e := ((ty.mono hij.le).trans_eq hj_type).eq_or_lt
+  obtain h_eq | h_lt : ty i = e ∨ ty i < e := orderHom_eq_or_lt ty hij hj_type
   · exact .inl (by simp [h_eq])
   · exact .inr fun w ↦ mem_sup_right (smul_mem_smul (X_mem_colon_nonDivisorIdeal h_lt) mem_top)
 

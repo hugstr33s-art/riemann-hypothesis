@@ -482,9 +482,8 @@ theorem encard_image_frameImage_le {c : S.Classes} {y : NumberField.InfinitePlac
       h_over p p.property
     obtain ⟨s', d', hq_over⟩ : ∃ (s : S.ResidueGL) (d : S.Classes), q.val ∈ S.termsOver c s d :=
       h_over q q.property
-    have h_diff : ‖f p - f q‖ = ‖F q - F p‖ := by
-      rw [← Submodule.norm_coe, Submodule.coe_sub, ← sub_sub_sub_cancel_left (F p) (F q) (F γ₀)]
-    rw [h_diff]
+    rw [show ‖f p - f q‖ = ‖F q - F p‖ by
+      rw [← Submodule.norm_coe, Submodule.coe_sub]; congr 1; dsimp only [f]; abel]
     exact inv_mul_le_norm_sub_frameVector hp_over hq_over
       (h_box p p.property) (h_size p p.property) fun h_eq ↦ h_ne (h_inj hp hq h_eq)
   have h_norm (γ : S.G E) (hγ : γ ∈ A) : ‖F γ‖ ≤ ρ :=

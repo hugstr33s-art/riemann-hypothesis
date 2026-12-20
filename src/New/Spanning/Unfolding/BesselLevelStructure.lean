@@ -600,11 +600,10 @@ lemma intGL_map_reduceAboveM (k : S.latticeStabilizer) (i : Fin 2) (w : S.chosen
     (S.latticeMiddle (ResField p)).splitGram
   -- Transpose `Aᴴ J = J A⁻¹` and reduce it modulo `w`; the Gram matrix `J` is symmetric.
   have h_unitary : J * Aᴴᵀ.map (reduceAt p) = A_invᵀ.map (reduceAt p) * J := by
-    have h_form : (Aᴴ * (S.latticeMiddle (Ô E)).splitGram)ᵀ.map (reduceAt p) =
-        ((S.latticeMiddle (Ô E)).splitGram * A_inv)ᵀ.map (reduceAt p) := by
-      rw [U.form_mul_inv_eq]
     simpa only [transpose_mul, Matrix.map_mul, transpose_splitGram, map_splitGram_latticeMiddle]
-      using h_form
+      using show (Aᴴ * (S.latticeMiddle (Ô E)).splitGram)ᵀ.map (reduceAt p) =
+          ((S.latticeMiddle (Ô E)).splitGram * A_inv)ᵀ.map (reduceAt p) by
+        rw [U.form_mul_inv_eq]
   have h_conj : (intGL.map (S.reduceAboveM (⟨i, w⟩, true)) ⟨k, k.property⟩).val =
       Aᴴᵀ.map (reduceAt p) := rfl
   have h_inv : (invTransposeGL (S.reduction k i w)).val = A_invᵀ.map (reduceAt p) := rfl

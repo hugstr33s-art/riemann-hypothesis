@@ -301,6 +301,11 @@ lattice in the integral vectors of their span. Then the squared discriminant `S.
 the lattice with basis `v e` times `latticeIndex ^ 2` is the square of `S.minorNorm j γ`, the
 normalized norm of the leading minor of order `j` of the frame products of `γ`, and `F` spans the
 classes of all `e_i` and `k e_i`. -/
+private lemma mul_sq_eq_of_jacobi_cancel {a b c d : ℝ} (hc : c ≠ 0)
+    (h : b * d * c ^ (1 + 1) = (c * a) ^ 2) :
+    b * d = a ^ 2 :=
+  mul_left_cancel₀ (a := c ^ 2) (pow_ne_zero 2 hc) (by rw [← mul_pow, ← h]; ring)
+
 lemma IsOrthogonalLift.linkDiscSq_mul_sq_eq [HasEnoughRootsOfUnity E 5040] [Fintype τ]
     [DecidableEq τ]
     (hu : IsOrthogonalLift j γ v u) (hq : IsQuotientBasis (Ô E) (S.latticeMiddle (𝔸f E)).splitGram
@@ -355,10 +360,8 @@ lemma IsOrthogonalLift.linkDiscSq_mul_sq_eq [HasEnoughRootsOfUnity E 5040] [Fint
     have h_index : genIndex N.val = (S.N : ℝ) ^ (2 * numInfPlaces E) := by
       simp [N, genIndex_natCast, ← pow_mul, mul_comm 2]
     rw [h_index, card_sum, Fintype.card_unit] at h_jacobi
-    refine mul_left_cancel₀ (a := ((S.N : ℝ) ^ (2 * numInfPlaces E)) ^ 2)
-      (by simp [Nat.Prime.ne_zero]) ?_
-    rw [← mul_pow, ← h_jacobi, linkDiscSq]
-    ring
+    rw [linkDiscSq]
+    exact mul_sq_eq_of_jacobi_cancel (by simp [Nat.Prime.ne_zero]) h_jacobi
   · intro x
     refine h_span _ ?_
     rw [mulVec_mulVec]

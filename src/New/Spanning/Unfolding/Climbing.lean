@@ -477,6 +477,11 @@ lemma integral_besselKernel_eq_zero_of_not_charsAgree {γ : S.G E} (side : FullO
   exact integral_quotMeasure_eq_zero_of_twist volume (fun g hg ↦ h_inv ⟨g, hg⟩)
     continuous_besselKernel (by simp [unipotentChar]) (mt eq_of_inv_mul_eq_one h_ne) h_twist
 
+private lemma measurable_const_smul_fun {α β M : Type*} [MeasurableSpace α]
+    [MeasurableSpace β] [SMul M β] [MeasurableConstSMul M β] {f : α → β}
+    (c : M) (hf : Measurable f) : Measurable (c • f) :=
+  hf.const_smul c
+
 /-- Let `E` contain a primitive root of unity of order `5040`, let the filling data satisfy the
 standing hypotheses `S.IsAdmissible`, and let `T` be a set of rational elements that is stable under
 multiplication by the unipotent group `besselU` on both sides. Suppose that no `γ` in `T` has
@@ -529,7 +534,7 @@ lemma amplitudeSum_eq_zero_of_not_charsAgree [HasEnoughRootsOfUnity E 5040]
       _ = 1 := by
           simpa only [Subgroup.coe_mul, S.ratToInf.map_mul, mul_assoc]
             using hφ_sum (a x • x) (S.ratToInf (a x) * y)
-  have h_wt_meas (γ : S.G E) : Measurable (wt γ) := (hφ_meas γ).const_smul _
+  have h_wt_meas (γ : S.G E) : Measurable (wt γ) := measurable_const_smul_fun _ (hφ_meas γ)
   obtain ⟨h_hasSum, -⟩ :=
     hasSum_amplitudeSum_of_cutoff (side := side) hT c s c' wt (fun γ _ ↦ h_wt γ) h_wt_meas
   refine h_hasSum.unique (hasSum_zero.congr_fun ?_)

@@ -189,11 +189,10 @@ lemma exists_mem_classUnipotent_eq_one_add_smul [HasEnoughRootsOfUnity E 5040] (
       intro i j hij
       have h_A : A i j = 0 := eichler_apply_eq_zero_of_level_le s _ hu_zero hx_eq i j hij
       simp [γ, ↓U.val_of_coe, h_A]
-    have h_level : IsIntMatrix (Ô E) (S.ideleM⁻¹ • ((S.translateByClassReps c c γ).val.val - 1)) :=
-      isIntMatrix_ideleM_inv_smul_eichler c hx_int hu_int hs_int (coe_mem_Ô (S.M * τ₀ : 𝓞 E))
-        (by simp [γ, A])
     exact ⟨mem_besselU.2 h_unitri, S.principalLevel_eq_unitaryLevel.ge
-      (S.isUnimodular_latticeMiddle.splitGram.mem_unitaryLevel S.ideleM_mem h_level)⟩
+      (S.isUnimodular_latticeMiddle.splitGram.mem_unitaryLevel S.ideleM_mem
+        (isIntMatrix_ideleM_inv_smul_eichler c hx_int hu_int hs_int (coe_mem_Ô (S.M * τ₀ : 𝓞 E))
+          (by simp [γ, A])))⟩
   refine ⟨γ, hγ, fun hu_frame ↦ ⟨hγ, hγ.left, fun i ↦ forall_mem_range.2 fun a ↦ ?_⟩,
     S.M * τ₀, rfl⟩
   -- the columns of `γ - 1` at the frame vanish, as `u` and `x` are orthogonal to the frame

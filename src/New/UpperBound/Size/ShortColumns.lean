@@ -757,9 +757,7 @@ lemma finrank_ker_one_sub_scalingGenerator_le {P : Parameters} (D : Data P) (w :
       finrank ℂ (levelSpace (algFormRep D.columnCount (D.lastEntry 0)) K) := by
     rw [← finrank_map_subtype_eq]
     refine finrank_mono (map_le_iff_le_comap.2 fun φ hφ ↦ ?_)
-    have h_fixed : D.centralRep (D.scalingGenerator w) φ = φ :=
-      (sub_eq_zero.1 (LinearMap.mem_ker.1 hφ)).symm
-    exact D.coe_mem_levelSpace_sup_zpowers h_fixed
+    exact D.coe_mem_levelSpace_sup_zpowers (sub_eq_zero.1 (LinearMap.mem_ker.1 hφ)).symm
   have h_rank : Fintype.card (D.X 0) ≤ 2 * D.n D.m := by
     rw [card_X]
     exact (D.n_mono D.m.zero_le).trans (Nat.le_mul_of_pos_left _ two_pos)

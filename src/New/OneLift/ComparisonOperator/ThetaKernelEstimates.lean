@@ -537,6 +537,13 @@ with Fock vector `v` (`hv`), and let `γ γ' : InfinitePlace E → ℤ`, `u : GI
 `‖σ‖ ^ (dim + 2 * q) * (fockInner v v).re * (4 * (d + dim + q)) ^ q *`
 `∑' y : L, (len y)⁻¹ ^ (2 * q)`, where `dim = Fintype.card (InfinitePlace E × n' × n)` and
 `σ = pairHomInf (u, u')`. -/
+private lemma support_ite_eq_zero_subset {α β : Type*} [Zero α] [Zero β] [DecidableEq α]
+    {L : Set α} {g : α → β} (h : ∀ y, y ≠ 0 → g y ≠ 0 → y ∈ L) :
+    Function.support (fun y ↦ if y = 0 then 0 else g y) ⊆ L := by
+  intro y hy
+  obtain ⟨y_ne, hgy⟩ := ite_ne_left_iff.1 hy
+  exact h y y_ne hgy.symm
+
 private lemma norm_mean_theta_sub_fockInner_le {𝔪 : Modulus E}
     (p : G E (homSigns s s')) {c : E}
     (hc : ∀ z : Ô E, 𝔪.reduction z = 0 → (c : 𝔸f E) * (α.val * z.val) ∈ Ô E) {m : ℝ}
@@ -586,11 +593,10 @@ private lemma norm_mean_theta_sub_fockInner_le {𝔪 : Modulus E}
       else 0 :=
     sum_dataInner_traceChar_div_card T p v w y
   -- By `hc`, the condition in `term_eq` puts `c • y` in the lattice.
-  have h_supp : Function.support (fun y ↦ if y = 0 then 0 else term y) ⊆ L := by
-    intro y hy
-    obtain ⟨y_ne, term_ne⟩ := ite_ne_left_iff.1 hy
-    obtain ⟨⟨_, hz_zero⟩, -⟩ := ite_ne_right_iff.1 ((term_eq y).symm.trans_ne term_ne.symm)
-    exact ⟨fun i ↦ by simpa [x, finCoord] using hc _ (hz_zero i), y_ne⟩
+  have h_supp : Function.support (fun y ↦ if y = 0 then 0 else term y) ⊆ L :=
+    support_ite_eq_zero_subset fun y y_ne term_ne ↦ by
+      obtain ⟨⟨_, hz_zero⟩, -⟩ := ite_ne_right_iff.1 ((term_eq y).symm.trans_ne term_ne)
+      exact ⟨fun i ↦ by simpa [x, finCoord] using hc _ (hz_zero i), y_ne⟩
   -- Removing the term `y = 0` leaves the difference to be bounded, as a sum over `L`.
   have h_rest : HasSum (fun y : L ↦ if y.val = 0 then 0 else term y) (mean - term 0) :=
     (hasSum_subtype_iff_of_support_subset h_supp).2 (hasSum_ite_sub_hasSum h_sum 0)

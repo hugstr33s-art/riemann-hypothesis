@@ -315,6 +315,11 @@ private lemma exists_trace_aeval_eq_smul_add
     rw [h_expand]
     exact sum_mem fun i _ ↦ smul_mem_of_mem_submodule _ (h_mem i)
 
+private lemma smul_mem_of_mem_subalgebra {R A : Type*} [CommSemiring R] [Semiring A]
+    [Algebra R A] {S : Subalgebra R A} {J : Submodule S A} {s x : A}
+    (hs : s ∈ S) (hx : x ∈ J) : s * x ∈ J :=
+  J.smul_mem ⟨s, hs⟩ hx
+
 /-- Let every `u x` be conjugate self-dual with twist `t`. Let `w j` be new places with tame
 generators `τ j` and elements `φ j` that fix the `ℓ ^ ν`-th roots of unity. Let `𝒥` be a trace
 ideal. Then `𝒥` is also a trace ideal for the doubled families `withConjInv τ`, `withConjInv φ`,
@@ -357,7 +362,7 @@ lemma isTraceIdeal_withConjInv (hw : IsTameGeneratorFamily ν w τ φ)
       h_err : (fun x : Y ↦ MvPolynomial.C (err x)) ∈ 𝒥⟩ :=
     exists_trace_aeval_eq_smul_add G h_φ fun i ↦ h𝒥.smul_trace_mem (φ j ^ i * g')
   have h_X_err : (fun x : Y ↦ MvPolynomial.X j * MvPolynomial.C (err x)) ∈ 𝒥 :=
-    𝒥.smul_mem ⟨_, h𝒥.X_mem j⟩ h_err
+    smul_mem_of_mem_subalgebra (h𝒥.X_mem j) h_err
   -- `rel a b γ`: the trace of the relation that ties `a` to `b`, multiplied by `γ`
   let rel (a b γ : AbsGal D) (x : Y) : MvPolynomial K (PadicAlgCl ℓ) :=
     .C (((u x a).val - 1) * u x γ).trace - .X j * .C (aeval (u x b).val G * u x γ).trace

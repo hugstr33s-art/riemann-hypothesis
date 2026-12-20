@@ -383,10 +383,10 @@ lemma enorm_quotientPairing_sub_le (x : 𝔰.G₁) :
   have integrable {B : C(𝔰.G₁, EuclideanSpace ℂ I)} (hB : IsBesselFunction rep B)
       (B_norm : ∫⁻ y, ‖B y‖ₑ ^ 2 ∂besselQuotMeasure ≤ card I) :
       Integrable (fun y ↦ ⟪B y, B (y * x)⟫_ℂ) besselQuotMeasure := by
-    have L1_le : ∫⁻ y, ‖⟪B y, B (y * x)⟫_ℂ‖ₑ ∂besselQuotMeasure ≤ card I := by
+    exact ⟨by fun_prop, (show ∫⁻ y, ‖⟪B y, B (y * x)⟫_ℂ‖ₑ ∂besselQuotMeasure ≤ card I by
       grw [← ENNReal.pow_le_pow_left_iff two_ne_zero,
-        sq_lintegral_enorm_inner_le hB.stronglyMeasurable hB, B_norm, sq]
-    exact ⟨by fun_prop, L1_le.trans_lt (natCast_lt_top (card I))⟩
+        sq_lintegral_enorm_inner_le hB.stronglyMeasurable hB, B_norm, sq]).trans_lt
+      (natCast_lt_top (card I))⟩
   have first_le : ∫⁻ y, ‖⟪F y - W y, F (y * x)⟫_ℂ‖ₑ ∂besselQuotMeasure ≤ ε * card I := by
     grw [← ENNReal.pow_le_pow_left_iff two_ne_zero,
       sq_lintegral_enorm_inner_le h_sub_bes.stronglyMeasurable hF_bes, sub_norm, F_norm]

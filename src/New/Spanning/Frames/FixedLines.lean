@@ -950,12 +950,10 @@ theorem IsFillingData.exists_intermediateGroup_places [WeilData E] [S.IsAdmissib
   have h_cong : F.congruenceSubgroup = Q fun i : Option Sg ↦ (F' i).congruenceSubgroup := by
     simp only [Q, PlaceData.congruenceSubgroup, unitaryLevel_eq_comap_toFibers blk,
       h.levelUnit_eq_map_evalFiber blk h']
-  have h_between : Q (fun i : Option Sg ↦ Z i) ∈
-      Set.Icc F.congruenceSubgroup (unitaryLevel integers 1
-        (S.latticeMiddle (LocProd T)).splitGram) := by
+  refine ⟨⟨Q fun i ↦ Z i, by
     rw [hK, h_cong]
-    exact ⟨fun x hx i hi ↦ (Z i).prop.left (hx i hi), fun x hx i hi ↦ (Z i).prop.right (hx i hi)⟩
-  refine ⟨⟨Q fun i ↦ Z i, h_between⟩, fun k hk i _ ↦ ?_, ?_⟩
+    exact ⟨fun x hx i hi ↦ (Z i).prop.left (hx i hi), fun x hx i hi ↦ (Z i).prop.right (hx i hi)⟩⟩,
+    fun k hk i _ ↦ ?_, ?_⟩
   · rw [toFibers_toPlaces]
     exact hZ_mem i k hk
   -- Multiply the inequalities of the blocks: those of `Sg` give one factor `B` each, the rest `1`.

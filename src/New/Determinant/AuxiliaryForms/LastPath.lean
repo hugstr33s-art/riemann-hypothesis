@@ -72,6 +72,10 @@ variable {P : Parameters} (D : Data P) (z : Bool) (j : ℕ)
 `P`, `m = D.m` is the number of lifts, and `GridIndex` indexes the coordinates at a node. -/
 abbrev LastPathIndex : Type := D.GridIndex z j D.m
 
+private lemma add_two_mul_div_two {a b c : ℕ} (h : a = b + 2 * c) :
+    a / 2 = b / 2 + c := by
+  rw [h, Nat.add_mul_div_left _ _ two_pos]
+
 /-- Let `D` be admissible data, with `m = D.m` lifts and with `D.Φ` the infinite places of the CM
 field `D.E`. Fix a half `z` of the last path, through the nodes `(z, i, m)`: the Hermitian spaces
 `Y^i_m` for `z = false` and `Ỹ^m_i` for `z = true`. For the edge from `i` to `i + 1`, let
@@ -128,10 +132,8 @@ theorem exists_isLiftWeight_isHCParam :
     -- `D.liftWeight` grows by `D.gap` from `j + 1` to `j + 2`. The rank grows by `2 (D.t + z)`
     -- from `j` to `j + 2`, so its half grows by `D.t + z`, and `D.t + 1 ≤ D.gap`.
     have h_div : (card (ι (j + 2)) + (!z).toNat) / 2 =
-        (card (ι j) + (!z).toNat) / 2 + (D.t + z.toNat) := by
-      rw [show card (ι (j + 2)) + (!z).toNat =
-        card (ι j) + (!z).toNat + 2 * (D.t + z.toNat) by simp only [ι, card_gridIndex]; ring]
-      exact Nat.add_mul_div_left _ _ two_pos
+        (card (ι j) + (!z).toNat) / 2 + (D.t + z.toNat) :=
+      add_two_mul_div_two (by simp only [ι, card_gridIndex]; ring)
     have h_sizes : D.k + D.t + 1 ≤ D.halfGap := D.k_add_t_add_one_le_halfGap
     have h_gap : D.gap = 2 * D.halfGap := rfl
     rw [gridWeight, gridWeight, h_div, D.liftWeight_succ (j + 1) τ]

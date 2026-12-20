@@ -276,9 +276,6 @@ lemma exists_weightMinors_neg_paramAddRho_eq_cexp (hl : l.HasGap h) (g : USign �
   set Z : Matrix n n ℂ := logOneAdd X
   set w : n → ℤ := -paramAddRho l
   have hZ_le : ‖Z‖ ≤ 2 * δ := (norm_logOneAdd_le hg_half).trans (by linarith)
-  -- The sets `{i | t ≤ w i}` consist of lowest entries of `l`.
-  have h_order (t : ℤ) (i j : n) (hi : t ≤ w i) (hj : ¬t ≤ w j) : l i < l j :=
-    hl.paramAddRho_lt_iff.1 (neg_lt_neg_iff.1 ((not_le.1 hj).trans_le hi))
   -- For the set of all indices the formula for one minor gives the determinant.
   have h_det (k : maxCompactU ε) :
       ((k : Matrix n n ℂ)ᴴ * y * (k : Matrix n n ℂ)).det = cexp Z.trace := by
@@ -289,7 +286,8 @@ lemma exists_weightMinors_neg_paramAddRho_eq_cexp (hl : l.HasGap h) (g : USign �
   have h_range : ∀ i : n, -M ≤ w i ∧ w i ≤ M := neg_sum_abs_le_and_le_sum_abs w
   refine ⟨y, h_coeff, hy, fun k ↦ ?_⟩
   -- Multiply the formulas for one minor over the sets `{i | t ≤ w i}`.
-  choose r hr_eq hr_le using fun t : ℤ ↦ h_minor (t ≤ w ·) (h_order t) k
+  choose r hr_eq hr_le using fun t : ℤ ↦ h_minor (t ≤ w ·)
+    (fun i j hi hj ↦ hl.paramAddRho_lt_iff.1 (neg_lt_neg_iff.1 ((not_le.1 hj).trans_le hi))) k
   exact ⟨(intDiagonal (paramAddRho l) * Z).trace - (intDiagonal l.lowestKType * Z).trace -
       ∑ t ∈ Ioc (-M) M, r t,
     weightMinors_neg_paramAddRho_eq_cexp h_range (h_det k) hr_eq,

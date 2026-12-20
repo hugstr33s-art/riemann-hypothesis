@@ -568,6 +568,10 @@ private lemma thetaTerm_stdRowDatum_translate_eq {σ' : b ⊕ b ⊕ n ≃ m}
   rw [hp, h_translate, thetaTerm_stdRowDatum_mul_of_mem_stdLevel X D _ 𝔠 σ' h_lFrame hu₀,
     thetaTerm_stdRowDatum_eq X D V' 𝔠 v h_std c z g Y _ h_fin_large, h_int_iff]
 
+private lemma eq_mul_inv_of_mul_eq_symm {G : Type*} [Group G] {a b c : G}
+    (h : b = a * c) : a = b * c⁻¹ :=
+  eq_mul_inv_of_mul_eq h.symm
+
 open scoped Classical in
 /-- Let `D` split `X` as `W₁`, of even rank `n`, plus a hyperbolic space, let `lFrame` be the
 L-block of the dual frame at the ramified places of `𝔠`, and let
@@ -676,8 +680,8 @@ lemma exists_integral_thetaTerm_eq_of_periods {σ' : b ⊕ b ⊕ n ≃ m} {v : P
   rw [h_identity B]
   -- Compare the scalars: `det B = det Y / det y` splits into an infinite and a finite factor;
   -- `det y` is unitary and `det x` is a unit of `Ô E`, so both have absolute value `1`.
-  have det_inf : realIdele (infiniteDet B) = B.det * (finIdeleIncl x.det)⁻¹ := eq_mul_inv_of_mul_eq
-    (det_eq_realIdele_mul_finIdeleIncl (Matrix.map_mul (f := RingHom.snd _ _))).symm
+  have det_inf : realIdele (infiniteDet B) = B.det * (finIdeleIncl x.det)⁻¹ :=
+    eq_mul_inv_of_mul_eq_symm (det_eq_realIdele_mul_finIdeleIncl (Matrix.map_mul (f := RingHom.snd _ _)))
   have det_y : y.toUnitary.val.det = Unitary.toUnits y.det := Units.ext rfl
   have abs_inf : ideleAbs (realIdele (infiniteDet B)) = ideleAbs Y.det := by
     rw [det_inf]

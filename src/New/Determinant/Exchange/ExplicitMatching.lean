@@ -922,14 +922,11 @@ theorem exists_stdClassSum_eq_mul_integral_modKernel (j : m ⊕ l ≃ n) (W : Sp
   have h_split : (1 : AutChar E).spaceChar (card a) * γ.spaceChar (card b) = ν⁻¹.baseChange⁻¹ := by
     rw [← map_inv, ← spaceChar_rankTwist (n := n) ⟨card l + s₀, by omega⟩, h_rank, h_card]
     simp [AutChar.spaceChar, pow_add, mul_comm (υ ^ card a)⁻¹, mul_assoc]
-  have h_exchange (y : G E (blockSigns j)) :
-      thetaIntegral W (stdSpace E a) γ 1 (modDatum W (stdSpace E a) 𝔪 Φ v) y =
-        c * ∫ x : G E (blockSigns f), modKernel V' W γ γ 𝔪 Ψ Q₀ x y ∂V'.quotMeasure := by
-    simpa only [h_rank, modKernel] using hc 1 γ h_split Φ Ψ h_matched y
   -- Twisting the standard characters by `α` multiplies the kernels by values of `α`.
   exact stdClassSum_mul_det_eq_mul_integral_modKernel W V' (upsilonU1 ^ card l) α 𝔪 c' c Φ Ψ
     (renameRowsCols id (j ∘ Sum.inl) (stackedDetProd e η)) (matchedPoly f j η) g
-    (hc' h_tame h_matched c h_exchange η g)
+    (hc' h_tame h_matched c
+      (fun y ↦ by simpa only [h_rank, modKernel] using hc 1 γ h_split Φ Ψ h_matched y) η g)
 
 /-- Index types stand for their cardinalities. Let `W` of rank `n` and `V'` of rank `b` both have
 `l` negative signs, let `I_a` be the positive definite standard space, and let `n = b + a` (by `σ`),

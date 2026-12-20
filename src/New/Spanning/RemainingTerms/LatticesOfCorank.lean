@@ -267,14 +267,14 @@ lemma tsum_discriminant_inv_le_of_out_eq {c : S.Classes}
   let move (L : S.BoundedDiscSublattice r (S.classLatticeX₀ c)) :
     S.BoundedDiscSublattice r (unimodularLattice u) :=
     ⟨L.val.map P, (h_map L).1⟩
-  have h_move : Function.Injective move := fun L L' h ↦
-    Subtype.ext (Submodule.map_injective_of_injective hP (congrArg Subtype.val h))
   calc _ = ∑' L : S.BoundedDiscSublattice r (S.classLatticeX₀ c),
          S.discWeightIfRowVanishes u y r (move L).val := by
         refine tsum_congr fun L ↦ ?_
         obtain ⟨-, h_kills, h_disc⟩ := h_map L
         rw [discWeightIfRowVanishes, Set.indicator_of_mem h_kills, h_disc]
-    _ ≤ _ := tsum_comp_le_tsum_of_injective h_move fun L ↦ S.discWeightIfRowVanishes u y r L.val
+    _ ≤ _ := tsum_comp_le_tsum_of_injective
+      (fun L L' h ↦ Subtype.ext (Submodule.map_injective_of_injective hP (congrArg Subtype.val h)))
+      fun L ↦ S.discWeightIfRowVanishes u y r L.val
 
 /-- Let `u` be in `Gf E 𝔰.κ`, and let `φ` be a coset in `stdLevel E 𝔰.κ` of the preimage under
 `inclHFin` of `latticeStabilizer`, with chosen element `φ.out`. Then the chosen representative of

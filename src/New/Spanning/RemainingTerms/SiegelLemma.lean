@@ -609,9 +609,6 @@ lemma siegel_lemma (u : Gf E κ) {T : Submodule E (κ → E)} {s : ℕ}
       ∃ r : GL (Fin s) ℂ, (y.map (Φ v) * r.val)ᴴ * (y.map (Φ v) * r.val) = 1 :=
     (exists_orthonormal_mul id (hy_inv.map (Φ v))).imp fun _ ↦ And.right
   choose r hr using h_orth
-  have h_normalization : ideleAbs (mkAdelicGL (r, a)).det * √(genIndex (mᴴ * m).det) = 1 := by
-    rw [← h_jacobi]
-    exact ideleAbs_det_mul_sqrt_eq_one hr a
   -- Minkowski's second theorem for `(r, a)`: a rational basis `B i` with `a⁻¹ B i` integral and a
   -- bounded product of the lengths of the `r⁻¹ B i`, which are those of the `y B i`.
   obtain ⟨B, hB_det, haB, h_mink⟩ := exists_det_ne_zero_prod_frameLength_le r a
@@ -629,7 +626,8 @@ lemma siegel_lemma (u : Gf E κ) {T : Submodule E (κ → E)} {s : ℕ}
       _ = (ideleAbs (mkAdelicGL (r, a)).det *
             ∏ i : Fin s, ‖((stdSpace E κ).move (1, u)).archCoords (y *ᵥ B i)‖ ^
               (2 * numInfPlaces E)) * √(genIndex (mᴴ * m).det) := by
-        rw [mul_right_comm (ideleAbs (mkAdelicGL (r, a)).det), h_normalization, one_mul, prod_pow]
+        rw [mul_right_comm (ideleAbs (mkAdelicGL (r, a)).det), ← h_jacobi,
+          ideleAbs_det_mul_sqrt_eq_one hr a, one_mul, prod_pow]
       _ ≤ (8 * (numInfPlaces E * s) * rootDiscr E) ^ (numInfPlaces E * s) *
           √(genIndex (mᴴ * m).det) := by
         grw [h_mink]

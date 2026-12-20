@@ -512,6 +512,15 @@ theorem conjTranspose_actOnCols_mul_mul {m : Type} [Fintype m] [DecidableEq m]
   simp [actOnCols, mul_mul_eq_of_mul_eq hC, Matrix.mul_assoc, Matrix.mul_add, Matrix.mul_sub,
     Matrix.add_mul, Matrix.sub_mul]
 
+private lemma conjTranspose_mul_inv_isometry {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {x y J : Matrix ι ι ℂ} (h_gram : yᴴ * J * y = xᴴ * J * x) (hx : IsUnit x.det) :
+    (y * x⁻¹)ᴴ * J * (y * x⁻¹) = J :=
+  calc _ = x⁻¹ᴴ * (yᴴ * J * y) * x⁻¹ := by
+        simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+    _ = (x * x⁻¹)ᴴ * J * (x * x⁻¹) := by
+        simp only [h_gram, Matrix.conjTranspose_mul x, Matrix.mul_assoc]
+    _ = J := by simp [Matrix.mul_nonsing_inv x hx]
+
 /-- For `Z ∈ 𝔰.openCell`, the matrix `sectionMatrix Z Zᴴ`, which is the matrix of γ_Z, preserves the
 hermitian form with Gram matrix `𝔰.J₁`: `Mᴴ * 𝔰.J₁ * M = 𝔰.J₁`. -/
 theorem sectionMatrix_isometry {Z : 𝔰.FrameMatrix} (hZ : Z ∈ 𝔰.openCell) :
@@ -554,9 +563,7 @@ theorem sectionMatrix_isometry {Z : 𝔰.FrameMatrix} (hZ : Z ∈ 𝔰.openCell)
       diagonal_apply, forall_fin_succ', Fin.ne_of_gt]
     grind
   have h_iso : (y * x⁻¹)ᴴ * J * (y * x⁻¹) = J :=
-    calc _ = x⁻¹ᴴ * (yᴴ * J * y) * x⁻¹ := by simp only [conjTranspose_mul, Matrix.mul_assoc]
-      _ = (x * x⁻¹)ᴴ * J * (x * x⁻¹) := by simp only [h_gram, conjTranspose_mul x, Matrix.mul_assoc]
-      _ = J := by simp [mul_nonsing_inv x (by simp [ι, x, hdet])]
+    conjTranspose_mul_inv_isometry h_gram (by simp [ι, x, hdet])
   rw [h_sec, hJ, conjTranspose_actOnCols_mul_mul hC, h_iso]
 
 open scoped Classical in

@@ -596,6 +596,9 @@ variable (P : Parameters) (s : ℕ) {p : ℕ} [Fact p.Prime] [PadicPlace p] {n n
   {F : MvPowerSeries (P.Φ s × n' × n) ℂ_[p]} (hp : chiK P.d p ≠ 1)
   (hϖ : ‖ϖ‖ = p ^ (-varpiValuation P.d p))
   (hF : HasNormalForm (partnerExponents P.d p) (P.partner s p) ϖ l F)
+private lemma natPrime_pos_real (p : ℕ) [Fact p.Prime] : (0 : ℝ) < p :=
+  mod_cast Nat.Prime.pos Fact.out
+
 include hp hϖ hF
 
 /-- The count with charges, with the deduction cut at `⌊log_p B⌋`. Here `P` fixes the prime `d` of
@@ -630,7 +633,7 @@ theorem norm_jet_minorProd_le_of_isChargeExponent (marked : Finset (P.Φ s))
   classical
   intro N B
   set m : ℕ := fillingCharge w i'
-  have hp_pos : (0 : ℝ) < p := mod_cast Nat.Prime.pos Fact.out
+  have hp_pos : (0 : ℝ) < p := natPrime_pos_real p
   let π : valRingCp p := piPrimeInt P.d
   have hπ_dvd : π ∣ p := piPrimeInt_dvd_natCast P.d
   have hπ : ‖(π : ℂ_[p])‖ = p ^ (-piPrimeValuation P.d p) := norm_piPrimeInt P.d

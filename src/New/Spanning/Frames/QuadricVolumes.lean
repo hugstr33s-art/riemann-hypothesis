@@ -154,6 +154,13 @@ lemma setLIntegral_map_floorBasis_le
   refine (lintegral_map_le _ (by fun_prop)).trans (lintegral_mono_set ?_)
   exact fun _ hx ↦ mem_vecsOfSize_of_floorBasis_mulVec hx
 
+omit [Fintype ι] [DecidableEq ι] in
+/-- The orthonormal coordinates `ι` inject into the `floorBasis` index sum. -/
+lemma floorBasis_orthonormal_injective :
+    Function.Injective
+      (inr ∘ inr ∘ inl : ι → Fin 2 ⊕ FloorPairs b m ⊕ ι ⊕ FloorPairs b m) :=
+  inr_injective.comp (inr_injective.comp inl_injective)
+
 /-- Let ρ be the volume of V_b, the span of the basis vectors of floor at least b, or the measure
 `F.floorQuadricMeasure b` of a quadric in V_b. Let Λ = `Γ.loss`, n = `𝔰.n`, and let X' be the span
 of the columns of `F.orthonormalPart`. If φ is measurable and has integral at most B over the
@@ -192,7 +199,7 @@ lemma setLIntegral_orthonormalPart_le {ρ : Measure (𝔰.BesselIndex → A)}
   simp only [h_coord]
   refine (h_solved blk h_blk (j + 4)).setLIntegral_le (Γ.isCompact_ofSize _).measurableSet ?_ hφ
   simpa only [Function.comp_assoc, comp_elim] using
-    inr_injective.comp (inr_injective.comp (inl_injective.comp h_disjoint))
+    floorBasis_orthonormal_injective.comp h_disjoint
 
 /-- Let S be a set of skew elements and u a unit such that (β - β') / u has size j + 1 for all β, β'
 in S. Then S has Haar measure at most |u|^(1/2) Λ^(j+2), where |u| is the modulus of u and

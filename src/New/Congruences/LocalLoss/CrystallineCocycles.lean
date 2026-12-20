@@ -594,6 +594,9 @@ lemma New.Selmer.normLength_dualDefect_le_of_isGenericWindow {Q m h μ G b δ η
         h_low.notMem_Ico_of_lt_div_five (not_le.1 fun hv' ↦ h_few ⟨hv', h_low⟩))
     simp [h_vanish]
 
+private lemma eq_of_one_mul_eq {a b c : ℕ} (ha : a = 1) (h : a * b = c) : b = c := by
+  rw [← h, ha, one_mul]
+
 open scoped Classical in
 /-- Let `Γ → G_ℓ = Gal(ℚ̄_ℓ / ℚ_ℓ)` be an open embedding (`h_open`), `O` the ring of integers of a
 finite Galois extension of `ℚ_ℓ`, and `L` a finite free `O`-module with an action of `Γ`. Each
@@ -679,9 +682,8 @@ lemma New.Selmer.normLength_dualDefect_le_of_crystallineSizes (Q m h μ : ℕ) {
       IsGenericWindow ℓ (2 * (v + 1)) η W (if T z then b + δ else G + δ) :=
     h_sizes.isGenericWindow h_loss (not_le.1 hv) (fun u hu h_dvd ↦ hv (h_cube hu h_dvd))
       (ite_eq_or_eq (T z) (b + δ) (G + δ))
-  have h_index : k.f = Γ.overGp.toGp.range.index := by
-    obtain ⟨-, he_one : k.e = 1, -⟩ := h_un
-    rw [← h_chart.e_mul_f_eq_index, he_one, one_mul]
+  have h_index : k.f = Γ.overGp.toGp.range.index :=
+    eq_of_one_mul_eq h_un.2.1 h_chart.e_mul_f_eq_index
   exact normLength_dualDefect_le_of_isGenericWindow h_sizes h_un h_seven h_index ζ h_open hL
     h_windows h_jumps hK (fun i ↦ h_win (theta (k.letterTeich i))) hy
 

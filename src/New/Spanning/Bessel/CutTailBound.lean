@@ -581,10 +581,9 @@ private lemma exists_normalized_besselAverage {x : 𝔰.G₁} {v : EuclideanSpac
     trans ∫⁻ y, ‖c‖ₑ ^ 2 * ‖W y‖ₑ ^ 2 ∂besselQuotMeasure
     · exact lintegral_congr fun y ↦ by rw [ContinuousMap.coe_mk, eNorm_smul, mul_pow]
     · rw [lintegral_const_mul' _ _ (pow_ne_top eNorm_ne_top), hc]
-  have hF_repr : convolve F e = F := by
+  exact ⟨c, F, fun _ ↦ rfl, hF, hc, hF_norm, by
     change convolve (fun y ↦ c • W y) e = fun y ↦ c • W y
-    rw [convolve_const_smul, h_repr]
-  exact ⟨c, F, fun _ ↦ rfl, hF, hc, hF_norm, hF_repr⟩
+    rw [convolve_const_smul, h_repr]⟩
 
 /-- The Bessel function and its cut. Fix a unitary matrix that takes the form of G₁ to the diagonal
 form with signs `ε` (the instance `UnitarySignFrame 𝔰 ε`). Let `l = 2λ` be a parameter for `ε` of

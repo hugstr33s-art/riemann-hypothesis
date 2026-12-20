@@ -541,6 +541,19 @@ private lemma lintegral_cube_fixerBall_sq_le {I : Type}
         (hv_meas.eNorm.pow_const 2) hv_sq_inv
     _ ≤ _ := by grw [hv_le]
 
+private lemma measurable_inv_mul_embedH :
+    Measurable fun ω : U (1 : Matrix 𝔰.κ 𝔰.κ ℂ) × (𝔰.middleGram (1 : ℂ)).besselU0 ↦
+      ((ω.2 : 𝔰.G₁) * embedH ω.1)⁻¹ :=
+  ((continuous_subtypeVal.comp continuous_snd).mul
+    (continuous_embedH.comp continuous_fst)).inv.measurable
+
+private lemma norm_inv_mul_embedH_le_of_mem_fixerBall {R : ℝ}
+    {ω : U (1 : Matrix 𝔰.κ 𝔰.κ ℂ) × (𝔰.middleGram (1 : ℂ)).besselU0}
+    (hω : ω ∈ 𝔰.fixerBall R) :
+    ‖((((ω.2 : 𝔰.G₁) * embedH ω.1)⁻¹ : 𝔰.G₁) : Matrix 𝔰.BesselIndex 𝔰.BesselIndex ℂ)‖ ≤ R := by
+  simp only [_root_.mul_inv_rev, ← map_inv, norm_embedH_mul, U.norm_inv]
+  exact Shape.mem_fixerBall.1 hω
+
 end New.RealPlace
 
 /-- Let `P ≥ 8 r`, where `r = 𝔰.r` is the size of the matrices in `G₁`, and let `n = ϱ + 1`. Let `Z`
@@ -582,10 +595,8 @@ theorem New.RealPlace.lintegral_gramSection_le_of_hasDerivWords {I L : Type}
   set μ := 𝔰.fixerMeasure c
   set B := 𝔰.fixerBall (P ^ 20)
   have h_shift_norm : ∀ {ω : U (1 : Matrix 𝔰.κ 𝔰.κ ℂ) × (𝔰.middleGram (1 : ℂ)).besselU0},
-      ω ∈ B → ‖(shift ω : Matrix 𝔰.BesselIndex 𝔰.BesselIndex ℂ)‖ ≤ P ^ 20 := by
-    intro ω hω
-    simp only [shift, _root_.mul_inv_rev, ← map_inv, norm_embedH_mul, U.norm_inv]
-    exact Shape.mem_fixerBall.1 hω
+      ω ∈ B → ‖(shift ω : Matrix 𝔰.BesselIndex 𝔰.BesselIndex ℂ)‖ ≤ P ^ 20 :=
+    New.RealPlace.norm_inv_mul_embedH_le_of_mem_fixerBall
   have deriv_bound (ω : U (1 : Matrix 𝔰.κ 𝔰.κ ℂ) × (𝔰.middleGram (1 : ℂ)).besselU0)
       (hω : ω ∈ B) (w : List L) (j : 𝔰.FrameCoord) (x : 𝔰.FrameCoord → ℝ)
       (t₀ : ℝ) (ht₀ : update x j t₀ ∈ cube) :
@@ -595,13 +606,10 @@ theorem New.RealPlace.lintegral_gramSection_le_of_hasDerivWords {I L : Type}
       (e.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_update x j t)).const_add Z
     exact hV.exists_hasDerivAt_gramSection_mul eight_le h_cell deriv_line (speed_le j)
       (cube_subset ht₀) (h_shift_norm hω) w
-  have h_shift_meas : Measurable shift :=
-    ((continuous_subtypeVal.comp continuous_snd).mul
-      (continuous_embedH.comp continuous_fst)).inv.measurable
   have hf_meas (w : List L) : Measurable ↿(f w) :=
     (hV_meas w).comp
       (((measurable_gramSection.comp (measurable_const.add e.continuous.measurable)).comp
-        measurable_fst).mul (h_shift_meas.comp measurable_snd))
+        measurable_fst).mul (New.RealPlace.measurable_inv_mul_embedH.comp measurable_snd))
   have cube_bound (w : List L) (hw : w.length ≤ 2 * 𝔰.n ^ 2) :
       ∫⁻ x in cube, ∫⁻ ω in B, ‖f w x ω‖ₑ ^ 2 ∂μ ≤ .ofReal ((2 * P ^ 2) ^ (2 * 𝔰.n ^ 2)) * K :=
     lintegral_cube_fixerBall_sq_le one_le hc h_disc h_cell e_preserving cube_subset

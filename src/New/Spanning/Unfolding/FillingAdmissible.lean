@@ -601,6 +601,16 @@ moment is `(M b ^ (-15 / 2)) ^ (k f) d ((k - 1)!) ^ f`. Here `b` is the weight a
 the admissible data `D`, `M = p₀ p₁` is the principal level, `d` is the number of coordinates of the
 tensor product of the Bessel systems, `k` is the rank of `X₀` and `f` is the number of infinite
 places. The statement is for the logarithms, with `D.logB = log b`. -/
+private lemma log_N_and_ratio_bounds (D : Data P) :
+    ((D.f * D.k) • log D.N ∈
+      Set.Icc ((D.f * D.k) • D.logLevelTarget) ((D.f * D.k) • (D.logLevelTarget + √D.logB))) ∧
+    (D.f • log (D.N ^ D.k - 1) ≤ D.f • log (D.N ^ D.k)) ∧
+    (D.f • log (D.N ^ D.k / (D.N ^ D.k - 1)) ≤ D.f • (2 / D.N : ℝ)) := by
+  have pred_pos : (0 : ℝ) < D.N ^ D.k - 1 := D.pow_sub_one_pos
+  exact ⟨(nsmul_right_mono _).mapsTo_Icc D.log_N_mem_Icc_logLevelTarget,
+    nsmul_le_nsmul_right (log_le_log pred_pos (sub_one_lt _).le) _,
+    nsmul_le_nsmul_right D.log_pow_div_pow_sub_one_le _⟩
+
 lemma abs_log_mainSecondMoment_div_identitySecondMoment_sub_le :
     |log (D.filling.mainSecondMoment / D.filling.identitySecondMoment) -
         (D.f * D.k * (log D.M - 15 / 2 * D.logB) +
@@ -618,13 +628,7 @@ lemma abs_log_mainSecondMoment_div_identitySecondMoment_sub_le :
   have mass_k_pos : 0 < mass D.E D.k := mass_pos D.E D.k
   have mass_r_pos : 0 < mass D.E D.r := mass_pos D.E D.r
   -- The range of `N`, and `N ^ k - 1` against `N ^ k`.
-  have log_N : (D.f * D.k) • log D.N ∈
-      Set.Icc ((D.f * D.k) • D.logLevelTarget) ((D.f * D.k) • (D.logLevelTarget + √D.logB)) :=
-    (nsmul_right_mono _).mapsTo_Icc D.log_N_mem_Icc_logLevelTarget
-  have log_pred_le : D.f • log (D.N ^ D.k - 1) ≤ D.f • log (D.N ^ D.k) :=
-    nsmul_le_nsmul_right (log_le_log pred_pos (sub_one_lt _).le) _
-  have log_ratio : D.f • log (D.N ^ D.k / (D.N ^ D.k - 1)) ≤ D.f • (2 / D.N : ℝ) :=
-    nsmul_le_nsmul_right D.log_pow_div_pow_sub_one_le _
+  obtain ⟨log_N, log_pred_le, log_ratio⟩ := log_N_and_ratio_bounds D
   have mul_mean_log_weight_eq :
       D.k * D.m * (D.f * ((∑ v : D.Φ, log (D.weight v)) / D.f)) =
       D.k * D.m * ∑ v : D.Φ, log (D.weight v) := by rw [mul_div_cancel₀ _ (ne _)]

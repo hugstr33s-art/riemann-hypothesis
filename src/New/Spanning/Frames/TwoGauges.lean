@@ -286,9 +286,9 @@ private lemma det_submatrix_mul_weylElem (hs : s ∈ partialUnitriangularGroup j
   have L_lower : L.BlockTriangular OrderDual.toDual := fun b d (hbd : b < d) ↦ by
     simp [L, R, Fin.ne_last_of_lt hbd, s_row b d hbd.le, hbd.ne]
   have L_diag (b : Fin a) : L b.castSucc b.castSucc = p b := by simp [L, R, s_row]
-  have L_last : L (.last a) (.last a) = s.val.val k (eStar a) * p a := by simp [L, R, ι, castLE]
-  rw [h_weyl, det_of_isLowerTriangular _ L_lower, prod_univ_castSucc, L_last, prod_range_succ,
-    prod_range]
+  rw [h_weyl, det_of_isLowerTriangular _ L_lower, prod_univ_castSucc,
+    show L (.last a) (.last a) = s.val.val k (eStar a) * p a by simp [L, R, ι, castLE],
+    prod_range_succ, prod_range]
   simp only [L_diag, Units.val_mul, Units.coe_prod]
   ring
 

@@ -960,9 +960,7 @@ theorem exists_sum_pairLift_comp_pairTransposedLift_eq_smul :
   have hb (i : I) : b₁ i * b₁' i = b₂ i * b₂' i := by
     rw [(spaceChar_mul_spaceChar_eq_iff h_card h_even).1 (hb₁ i),
       (spaceChar_mul_spaceChar_eq_iff h_card h_even).1 (hb₂ i)]
-  have h𝔪 (i : I) : Nonempty (𝔪 i).places := by
-    obtain ⟨h_places, -⟩ := h_tame i
-    exact h_places
+  have h𝔪 (i : I) : Nonempty (𝔪 i).places := (h_tame i).1
   -- One character `ν₀` relates both pairs: `b₂ * ν₀ = b₁` on `A` and `b₁' * ν₀ = b₂'` on `A'`.
   let ν₀ (i : I) : AutChar E := b₁ i / b₂ i
   have hν₀ (i : I) : b₂ i * ν₀ i = b₁ i := mul_div_cancel (b₂ i) (b₁ i)

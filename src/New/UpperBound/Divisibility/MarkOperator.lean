@@ -432,7 +432,8 @@ theorem IsMarked.isOntoUpToColength_scaledHeckeOperator {P : Parameters} {p : �
         ((3 * T.divisorConstant D.k D.a (D.ceilLogLifts p) + 1 / (D.m ^ 2 * D.f) * j₀) *
           finrank ℂ D.SourceForm) := by
     simpa only [hT_p] using Columns.isOntoUpToColength_scaledHeckeOperator_of_frobeniusCycle hΛ hl
-      l.valuationSubringAtPrime_eq_valuationSubring T h_nonunit hT_p (.ofInjective t ht_inj)
+      l.valuationSubringAtPrime_eq_valuationSubring T
+      (by simpa only [hT_p] using not_isUnit_natCast_embValRing) hT_p (.ofInjective t ht_inj)
       ht_range hι h_exponent h_large j₀
   exact ⟨h_stable, i, hi.trans (by grw [h_cost]), h_index⟩
 

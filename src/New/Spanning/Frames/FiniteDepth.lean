@@ -409,13 +409,13 @@ theorem exists_gauge_of_formMajorant_ne_zero (hj : j ≤ 𝔰.ϱ) (K : ℕ) (p q
     exists_star_eq_scale hg F.star_levelUnit hβ hγ
   let Γ : Gauge F := h.gauge α hα_mem hα_star
   have h_size (z : A) : z ∈ Γ.ofSize 1 ↔ α.val * z ∈ integers := by simp [Γ]
-  have h_close (i : ℕ) (hi : i < j) : α.val * ((p i)⁻¹.val - (q i)⁻¹.val) ∈ integers := by
-    rw [mul_sub]
-    exact sub_mem (h_dvd_left (p i) (hβ_entry i hi)) (h_dvd_right (q i) (hγ_entry i hi))
   have hp_head : Γ.IsHead j p := fun l hl ↦ (h_size _).2 (h_dvd_left _ (hβ_minor l hl))
   have hq_head : Γ.IsHead j q := fun l hl ↦ (h_size _).2 (h_dvd_right _ (hγ_minor l hl))
   refine ⟨α, hα_mem, hα_star, hp_head, hq_head, fun _ ↦ (h_size _).2 h_dvd_g,
-    fun i hi ↦ (h_size _).2 (h_close i hi), fun E hE ↦ ?_⟩
+    fun i hi ↦ (h_size _).2 (by
+      rw [mul_sub]
+      exact sub_mem (h_dvd_left (p i) (hβ_entry i hi)) (h_dvd_right (q i) (hγ_entry i hi))),
+    fun E hE ↦ ?_⟩
   change (2 / P.modulus α) ^ E ≤ _
   rw [hβ_weight, hγ_weight]
   exact two_div_modulus_pow_le_mul_sqrt_genIndex_pow hg hβ hγ h_modulus hE

@@ -468,9 +468,8 @@ lemma IntegralFrame.match_mem_of_isPrimitiveMatrix_vanishing
     simp [f, g, l, ← Units.smul_def, S, invOnUnits, hK, hK'K, hK'L, stdColDatum,
       Matrix.mul_add, Matrix.mul_sub]
   have h_translated := hP_stable g _ h_avg
-  have h_translated_sb := hP_le h_translated
   refine match_mem_of_stdColDatum hP_stable hΨ hΦΨ h_translated
-    h_translated_sb.1 h_translated_sb.2.1 (hL.sub (hK.smul ϖ_mem)) hL'
+    (hP_le h_translated).1 (hP_le h_translated).2.1 (hL.sub (hK.smul ϖ_mem)) hL'
     (by simp [hL'K, hL'L, Matrix.mul_sub]) (fun y ↦ #{r | f r (g.val * y) ≠ 0}) (fun y ↦ ?_)
     (card_ne_zero.2 ⟨1, by simpa using h_ne_one⟩)
   rw [Finset.sum_apply, ← sum_filter_ne_zero]

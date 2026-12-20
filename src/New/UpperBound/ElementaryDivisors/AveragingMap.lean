@@ -606,13 +606,11 @@ theorem exists_average_mem_defectConditions_and_dvd_sub [IsDomain O] [CharZero O
         (((Nat.le_add_right _ n).trans (Nat.le_add_right _ k)).trans_lt h_size))).trans_eq
         (by rw [← pow_add, hℓ])
     exact h1.trans_le h2
-  have hD_pow : D < T.p ^ (T.frobExp * N) := by
-    rw [pow_mul]
-    exact (Nat.le_add_right D k).trans_lt hD
   have h_exists (j : ZMod N) : ∃ I : Dual O (MvPolynomial (Fin k × Fin k) O),
       IsAverage (twoBlock k r) (T.embedding j) (rootVector a r) (2 * defectThreshold k c * T.P ^ ℓ)
         ((T.p : O) ^ T.multinomialExponent k) D I :=
-    exists_isAverage (twoBlock k r) (T.embedding j) T.prime hp (T.frobExp * N) hD_pow
+    exists_isAverage (twoBlock k r) (T.embedding j) T.prime hp (T.frobExp * N)
+      (by rw [pow_mul]; exact (Nat.le_add_right D k).trans_lt hD)
       (hD.le.trans_eq T.card_residueField.symm) _ _
   choose I hI using h_exists
   refine ⟨T.partialAverage n r ℓ I univ,

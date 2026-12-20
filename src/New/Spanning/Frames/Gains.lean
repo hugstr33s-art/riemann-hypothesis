@@ -497,6 +497,16 @@ and let ψ(ηz) = ψ(ξz) for the unit ξ and all numbers z of size 200 n² (n =
 matrix `T.frameGram`. Then the square of its modulus `F.formIntegrandL1Norm j p q W x` is at most
 `(P.kernelBound / P.modulus ξ) ^ card F.FreeIndex` times `Γ.weightedSquareProduct`, the product of
 the second moments of the two correlations with its constants. -/
+private lemma sq_eNorm_setIntegral_mul_conj_le {α : Type*} [MeasurableSpace α]
+    {μ : Measure α} {S : Set α} {f g : α → ℂ}
+    (hf : Measurable f) (hg : Measurable g) :
+    ‖∫ σ in S, f σ * conj (g σ) ∂μ‖ₑ ^ 2 ≤
+      (∫⁻ σ in S, ‖f σ‖ₑ ^ 2 ∂μ) * ∫⁻ σ in S, ‖g σ‖ₑ ^ 2 ∂μ :=
+  (pow_le_pow_left' (eNorm_integral_le_lintegral_eNorm _) 2).trans <|
+    sq_lintegral_le (hf.eNorm.pow_const 2).aemeasurable
+      (hg.eNorm.pow_const 2).aemeasurable
+      fun σ ↦ by rw [eNorm_mul, eNorm_conj, mul_pow]
+
 theorem Gauge.formIntegrandL1Norm_sq_le_of_char (hk : F.IsCut W) (hj : j ≤ 𝔰.ϱ) (hp : Γ.IsHead j p)
     (hx : x ∈ F.positions) [F.groupMeasure.IsHaarMeasure] {η : A}
     (hφ : ∀ z ∈ Γ.ofSize (200 * 𝔰.n ^ 2), ψ (η * z) = ψ (ξ * z)) :
@@ -590,13 +600,9 @@ theorem Gauge.formIntegrandL1Norm_sq_le_of_char (hk : F.IsCut W) (hj : j ≤ �
     exact h
   rw [integral_congr_ae h_inner, ← setIntegral_eq_integral_of_ae_compl_eq_zero h_off]
   calc ‖∫ σ in S, f σ * conj (G (t *ᵥ orbitPoint j σ)) ∂F.floorMeasure j‖ₑ ^ 2
-      ≤ (∫⁻ σ in S, ‖f σ * conj (G (t *ᵥ orbitPoint j σ))‖ₑ ∂F.floorMeasure j) ^ 2 :=
-        pow_le_pow_left' (eNorm_integral_le_lintegral_eNorm _) 2
-    _ ≤ (∫⁻ σ in S, ‖f σ‖ₑ ^ 2 ∂F.floorMeasure j) *
+      ≤ (∫⁻ σ in S, ‖f σ‖ₑ ^ 2 ∂F.floorMeasure j) *
           ∫⁻ σ in S, ‖G (t *ᵥ orbitPoint j σ)‖ₑ ^ 2 ∂F.floorMeasure j :=
-        sq_lintegral_le (hf.eNorm.pow_const 2).aemeasurable
-          ((hG.comp h_tv.measurable).eNorm.pow_const 2).aemeasurable
-          fun σ ↦ by rw [eNorm_mul, eNorm_conj, mul_pow]
+        sq_eNorm_setIntegral_mul_conj_le hf (hG.comp h_tv.measurable)
     _ ≤ (P.kernelBound / P.modulus ξ) ^ card F.FreeIndex * Γ.floorsConst *
           (∫⁻ σ, ‖f σ‖ₑ ^ 2 ∂F.floorMeasure j) * ∫⁻ τ, ‖f' τ‖ₑ ^ 2 ∂F.floorMeasure j :=
         (mul_le_mul' (setLIntegral_le_lintegral _ _) h_bound).trans_eq (by ring)

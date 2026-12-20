@@ -214,10 +214,8 @@ lemma integral_theta_tripleWeil_eq_lift_comp {κ : NumberField.InfinitePlace E �
   suffices h_mem : ∀ u, J u ∈ Λ.range by
     obtain ⟨t'', ht''⟩ := h_mem u
     refine ⟨t'', fun o y φ g ↦ ?_⟩
-    have h_eq : J u o y φ g = algFormCoeff 1 t'' (L o y φ) g := by
-      rw [← ht'']
-      rfl
-    rw [← h_eq, hJ, integral_prod _ (hF _)]
+    rw [show algFormCoeff 1 t'' (L o y φ) g = J u o y φ g by rw [← ht'']; rfl,
+      hJ, integral_prod _ (hF _)]
     simp [F, integral_const_mul]
   refine isClosed_property denseRange_polyVector
     (Λ.range.isClosed_of_finiteDimensional.preimage_of_continuous (f := J)) fun R ↦ ?_

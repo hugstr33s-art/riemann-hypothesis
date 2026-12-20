@@ -402,9 +402,9 @@ lemma sum_leadingMinor_eq_zero_le {V : Type*} [NormedAddCommGroup V]
     frameImage 1 * inclMatrix (ResField w.val) (Fin.castLE l.castSucc.is_le)
   have h_det (s : Γ) : ((J * e)ᵀ * (π s).val * e).det =
       leadingMinor ((S.latticeMiddle (ResField w.val)).frameGram (s.val 0 w).val) l.castSucc := by
-    let ι : Fin l.castSucc → 𝔰.BesselIndex := 𝔰.besselFrame ∘ Fin.castLE l.castSucc.is_le
-    rw [show e = inclMatrix (ResField w.val) ι from mul_inclMatrix _ _, mul_inclMatrix,
-      mul_inclMatrix, transpose_submatrix, transpose_splitGram]
+    rw [show e = inclMatrix (ResField w.val) (𝔰.besselFrame ∘ Fin.castLE l.castSucc.is_le)
+      from mul_inclMatrix _ _, mul_inclMatrix, mul_inclMatrix, transpose_submatrix,
+      transpose_splitGram]
     rfl
   -- The stabilizer of a vector, or of a form, fixes a vector modulo `w`, or modulo its conjugate.
   have h_le_of_fixes (d : S.FrameVector w) (p : Γ → Prop) [DecidablePred p]

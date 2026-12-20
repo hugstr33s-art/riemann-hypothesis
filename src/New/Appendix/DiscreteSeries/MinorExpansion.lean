@@ -408,6 +408,10 @@ private lemma norm_lie_sub_offDiag_le (g : Matrix n n ℂ) (hg : ‖g - 1‖ ≤
   exact h_off ▸ norm_lie_one_sub_mul_mul_one_sub_sub_le hg norm_entryMask_le
     norm_entryMask_le hB_le hC_le
 
+private lemma lie_sub_eq_add_lie_sub {R : Type*} [Ring R] (P Q X A : R) :
+    ⁅Q, X⁆ - A = X * (P - Q) - (P - Q) * X + (⁅P, X⁆ - A) := by
+  simp only [lie_def]; noncomm_ring
+
 /-- Let `P = coordProj p` and `A_off = A - blockDiagPart ε A`. If `‖y - 1‖ ≤ δ ≤ 1 / 2`
 and `‖[P, y - 1] - A_off‖ ≤ 2 δ ‖A‖`, then for every `κ ∈ maxCompactU ε`, the
 principal minor of `κᴴ y κ` on `p` is `exp (tr (P logOneAdd (y - 1)) - tr (A_off ^ 2) / 4 + t)`
@@ -443,9 +447,7 @@ private lemma exists_principalMinor_conj_eq_exp {A y : Matrix n n ℂ} {δ : ℝ
     exact trace_mul_sub_blockDiagPart_eq_zero
       (sub_mem (mul_mem hQ_mem hP_mem) (mul_mem hP_mem hQ_mem))
   have h_near : ‖⁅Q, y - 1⁆ - A_off‖ ≤ δ * (4 * (‖A‖ + ‖⁅P, k⁆‖)) := by
-    rw [show ⁅Q, y - 1⁆ - A_off =
-        (y - 1) * (P - Q) - (P - Q) * (y - 1) + (⁅P, y - 1⁆ - A_off) by
-      simp only [lie_def]; noncomm_ring]
+    rw [lie_sub_eq_add_lie_sub P Q (y - 1) A_off]
     have := norm_add_le_of_le (norm_sub_le_of_le (norm_mul_le_of_le hy hPQ)
       (norm_mul_le_of_le hPQ hy)) h_lie
     linarith [mul_nonneg hδ_nonneg hA_nonneg, mul_nonneg hδ_nonneg hPk_nonneg]

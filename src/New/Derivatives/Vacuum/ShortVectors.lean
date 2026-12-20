@@ -617,6 +617,12 @@ private lemma hasUnitLinearForm_mul_one_sub {p : ℕ} [Fact p.Prime] [PadicPlace
 /-- There is a tight frame `v` in `𝔞₀` with multiplicities `1` of length `h ≤ (d q₁) ^ 6` prime to
 `q₁`, such that for every prime `p` and embedding `ιₚ : ℂ →+* ℂ_[p]`, either `1` or some member
 `v i` has `HasUnitLinearForm`. -/
+private lemma dvd_q₁_of_not_hasUnitLinearForm_one {P : Parameters} {s p : ℕ}
+    [Fact p.Prime] [PadicPlace p] (h1 : ¬ P.HasUnitLinearForm s p 1) :
+    p ∣ P.q₁ s := by
+  by_contra hp_ndvd
+  exact h1 fun τ ↦ by simp [P.norm_iota_periodFactor_eq_one s hp_ndvd]
+
 theorem exists_isTightFrame_coprime (P : Parameters) (s : ℕ) :
     ∃ (h : ℕ) (I : Type) (_ : Fintype I) (v : I → P.E s),
       IsTightFrame v 1 h ∧
@@ -672,9 +678,7 @@ theorem exists_isTightFrame_coprime (P : Parameters) (s : ℕ) :
     by_cases h1 : P.HasUnitLinearForm s p 1
     · exact .inl h1
     right
-    have hp_dvd : p ∣ N := by
-      by_contra hp_ndvd
-      exact h1 fun τ ↦ by simp [P.norm_iota_periodFactor_eq_one s hp_ndvd]
+    have hp_dvd : p ∣ N := dvd_q₁_of_not_hasUnitLinearForm_one h1
     have hp_prime : p.Prime := Fact.out
     let ℓ : N.primeFactors := ⟨p, Nat.mem_primeFactors.2 ⟨hp_prime, hp_dvd, hN_ne⟩⟩
     have hr_pos : 0 < r ℓ := Nat.pos_of_ne_zero fun hr0 ↦ hN_ne (by simp [hN_eq ℓ, hr0])

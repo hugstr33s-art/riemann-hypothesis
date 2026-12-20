@@ -287,6 +287,12 @@ lemma exists_openNormalSubgroup_forall_eq_zero (G' : OpenSubgroup Gal(Ω/E)) (m 
     (fun a ha b hb ↦ by rw [hz_add a ha b hb, map_add])
     (fun a ha ↦ by rw [hz_unr a ha, map_zero]) g hg)
 
+private lemma isLocallyConstant_curry_comp_mk {G α : Type*} [TopologicalSpace G]
+    [Group G] [IsTopologicalGroup G] {H : Subgroup G} [DiscreteTopology (G ⧸ H)]
+    (w : G ⧸ H → α) :
+    IsLocallyConstant (fun g : G ↦ w (QuotientGroup.mk g)) :=
+  (IsLocallyConstant.of_discrete w).comp_continuous QuotientGroup.continuous_mk
+
 /-- If every element of the Selmer module of `ev ∘ ρ` with relations `mapRel ev '' L` is right
 invariant under an open normal subgroup `G''` of `Gal(Ω/E)`, then the Selmer module is isomorphic
 to the kernel of `(relationMatrix π R).map ev` on functions on the finite quotient
@@ -314,8 +320,7 @@ private lemma selmerModule_equiv_ker_relationMatrix (ρ : Gal(Ω/E) → Matrix n
       (fun g ↦ Finsupp.single g 1) '' inertiaAbove Sᶜ ∪ mapRel ev '' L := by
     simp [R, Set.image_union, mapRel_image_cocycleRelations, Set.image_image, mapRel_single]
   have h_mem (w : 𝒢 × n → B) : w ∈ Ker ↔ pull w ∈ Sel := by
-    have h_const : IsLocallyConstant (pull w) :=
-      (IsLocallyConstant.of_discrete w.curry).comp_continuous QuotientGroup.continuous_mk
+    have h_const : IsLocallyConstant (pull w) := isLocallyConstant_curry_comp_mk w.curry
     have h_Sel : pull w ∈ Sel ↔
         pull w ∈ obeying (mapRel ev '' R) B ∧ IsLocallyConstant (pull w) := by
       rw [h_rel]

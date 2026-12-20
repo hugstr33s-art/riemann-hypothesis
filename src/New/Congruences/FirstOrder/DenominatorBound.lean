@@ -206,6 +206,12 @@ lemma exists_isCommonRibetElement_ellVal_le {r n : Type} [Fintype r] [DecidableE
         rw [ellVal_pow, ellVal_natCast (NeZero.ne _), add_comm, Nat.cast_ofNat]
     _ ≤ liftValuationBound ℓ O ram sel := hd_le
 
+omit [PadicIso ℓ] in
+private lemma finset_prod_val_ne_zero {K : Type} [Fintype K]
+    {value : K → EllAdicIntegers} (h_value_ne : ∀ k : K, value k ≠ 0) :
+    ∏ k : K, (value k).val ≠ 0 :=
+  Finset.prod_ne_zero_iff.2 fun k _ h_zero ↦ h_value_ne k (Subtype.ext h_zero)
+
 /-- The operator at a base system `x₀ ∈ 𝓧`. Let the types `c` form a lift setting for the pair `O`
 and the twist `ϑ`, of ramification at most `ram`. Let each system in `𝓧` lift a row with a twisted
 lattice, the Selmer length for `x₀` being at most the finite `sel`. Let `B` be base data. At every
@@ -278,8 +284,7 @@ lemma exists_ellVal_le_and_diagOp_mem_ellIntegralForms {r n : Type} [Fintype r] 
     ((∏ k : K, value k) * D.chosenGroupOrder ^ 2) ^ (card J + 1)
   have h_bound_ne : bound.val ≠ 0 := by
     have coe_eq (a : EllAdicIntegers) : a.val = algebraMap EllAdicIntegers (PadicAlgCl ℓ) a := rfl
-    have h_prod : ∏ k : K, (value k).val ≠ 0 :=
-      Finset.prod_ne_zero_iff.2 fun k _ h_zero ↦ h_value_ne k (Subtype.ext h_zero)
+    have h_prod : ∏ k : K, (value k).val ≠ 0 := finset_prod_val_ne_zero h_value_ne
     simpa [bound, NeZero.ne, coe_eq, map_ofNat] using h_prod
   choose ν h_dvd using exists_dvd_prime_pow_succ h_bound_ne
   choose Q h_tri h_good h_offLevel e he h_string using h_places (ν + 1) ν.succ_pos

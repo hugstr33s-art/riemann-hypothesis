@@ -573,8 +573,6 @@ private lemma exists_E_pow_lowering (a c n : ℕ) :
   have h_smul : g • (↑(p ^ c * k.z ^ a * k.E ^ (n + 1) : k.S) : Ainf) =
       p ^ c * (k.z.val ^ a * (1 + tau * k.E * v * b₂)) * (ω ^ (n + 1) * k.E.val ^ (n + 1)) := by
     simp [hE', hz, mul_pow, eq_add_of_sub_eq hb₂, add_comm]
-  have hq' : k.z.val * tau * q = (ω : Ainf) ^ (n + 1) - 1 := by
-    simpa [zTau, mul_comm tau] using hq
   -- The derivation by `g`, with multiplier `z υ`, trades one `E` for `p ^ cost z`.
   let β : Ainf := k.z * b₁ + υ * v * b₂ * ω ^ (n + 1)
   have h_der : k.zTau * k.E *
@@ -586,7 +584,8 @@ private lemma exists_E_pow_lowering (a c n : ℕ) :
     push_cast
     -- The `b₂` terms cancel; what is left is `υ * hq'` rewritten by `hb₁'`.
     linear_combination ↑p ^ c * k.z.val ^ (a + 1) * k.E.val ^ (n + 1) *
-      (υ * hq' - tau * k.z.val * hb₁')
+      (υ * (by simpa [zTau, mul_comm tau] using hq :
+        k.z.val * tau * q = (ω : Ainf) ^ (n + 1) - 1) - tau * k.z.val * hb₁')
   exact ⟨g, k.z * υ, β, h_der⟩
 
 /-- Trading `E` for `z` at level one, on a Kummer chart `k` with ring `k.S ⊂ A_inf`, coordinate

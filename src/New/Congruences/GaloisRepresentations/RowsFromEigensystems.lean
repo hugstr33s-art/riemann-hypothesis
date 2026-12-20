@@ -562,10 +562,10 @@ theorem exists_isMainSummand_descentPair {ℓ : ℕ} [ThePrime ℓ] (ι : PadicI
   let π : Representation ℂ D.chosenGL (D.principalForms W) := D.principalRep W
   let O : DescentPair D.E D.RowIndex (D.RowIndex ⊕ Fin D.t) := D.descentPair .one j
   -- `e₀` fixes `z` and is the sum of the `tupleIdem c` over the good tuples `c`
-  have h_fixed : π.asAlgebraHom D.e₀ z = z := (D.isCentralProj_e₀.1.map _).mem_range_iff.1 hz_good
   obtain ⟨c : ∀ i : O.ChosenIndex, (ResField (O.chosenPlace i))[X], hc_good, hcz_ne⟩ :
       ∃ c ∈ D.goodTupleFamilies, π.asAlgebraHom (tupleIdem D.RowIndex c) z ≠ 0 :=
-    D.goodTupleFamilies.exists_ne_zero_of_sum_ne_zero (by simpa [e₀] using h_fixed.trans_ne hz_ne)
+    D.goodTupleFamilies.exists_ne_zero_of_sum_ne_zero (by
+      simpa [e₀] using ((D.isCentralProj_e₀.1.map _).mem_range_iff.1 hz_good).trans_ne hz_ne)
   have h_setting : IsLiftSetting O c 1 := isLiftSetting_descentPair D 1 j hc_good
   have h_level := algFormMap_mem_levelSpace hκ z
   have h_form : algFormMap D hκ z.val ∈ (stdSpace D.E D.RowIndex).forms (d, κ) :=

@@ -461,9 +461,8 @@ lemma exists_amplitudeSum_eq_sum_cosetAmplitude [HasEnoughRootsOfUnity E 5040] [
     exact right_ne_zero_of_mul h_disc₀
   have hθ_gt (v : InfinitePlace E) : S.N ^ 2 < ‖Φ v θ‖ ^ 2 :=
     sq_lt_norm_sq_last_frameProducts hσ hθ_norm v
-  have hθ_ne : θ ≠ 0 := fun h_zero ↦ by
+  let t : Eˣ := Units.mk0 θ fun h_zero ↦ by
     simpa [h_zero, (sq_nonneg _).not_gt] using hθ_gt Classical.ofNonempty
-  let t : Eˣ := Units.mk0 θ hθ_ne
   have h_sum : HasSum (linkOverAmplitude c c' s Λ ∘ bigCellTerm σ t)
       (S.amplitudeSum .cut (S.termsOfLink Λ) c s c') :=
     hasSum_amplitude_bigCell hσ rfl h_link h_minors

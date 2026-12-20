@@ -842,6 +842,17 @@ volume on `A`, has norm at most one from `L²(ν)` to `L²(m)` (`IsL2Contraction
 at most `M ^ (10⁵ n⁴) |I|² / (X.deg · openCellConst · (gramDiscReal Z / 2) ^ (k - 1))`, where
 `k = |κ|` and `openCellConst` is vol U(k) · (2π^k/(k−1)!) / vol U(r), `r` the rank of `G₁`. Almost
 surely `A` contains every `z` with all `‖z⁻¹ f_a‖ ≤ M` and `besselLength (g x * z) ≤ M`. -/
+private lemma gramSection_scale_chain {M : ℝ} (hM_two : 2 ≤ M) (hn : 𝔰.n ≠ 0) :
+    let M₀ : ℝ := M ^ (9 * 𝔰.n)
+    let P : ℝ := (M₀ ^ 5) ^ 𝔰.n
+    1 ≤ M ∧ M ≤ M₀ ∧ M₀ ≤ M₀ ^ 5 ∧ M₀ ^ 5 ≤ P ∧ 1 ≤ P := by
+  intro M₀ P
+  have hM_one : 1 ≤ M := one_le_two.trans hM_two
+  have hM₀ : M ≤ M₀ := le_self_pow₀ hM_one (by omega)
+  have h_le_pow : M₀ ≤ M₀ ^ 5 := le_self_pow₀ (hM_one.trans hM₀) (by norm_num)
+  have h_pow_le : M₀ ^ 5 ≤ P := le_self_pow₀ (by linarith) hn
+  exact ⟨hM_one, hM₀, h_le_pow, h_pow_le, hM_one.trans (hM₀.trans (h_le_pow.trans h_pow_le))⟩
+
 lemma New.BesselSystem.exists_isKernelBound_gramSection {M : ℝ}
     (hBM : B ≤ M) (h_disc : M⁻¹ ≤ gramDiscReal Z)
     (hZ : ∀ a c : Fin (𝔰.ϱ + 1), ‖Z a c‖ ≤ M ^ 2) {s : 𝔰.G₁} (hs : s ∈ besselS)
@@ -862,13 +873,10 @@ lemma New.BesselSystem.exists_isKernelBound_gramSection {M : ℝ}
   have h_disc_half : 0 < gramDiscReal Z / 2 :=
     half_pos (h_disc.trans_lt' (inv_pos.2 (by linarith)))
   -- the scales `M ≤ M₀ ≤ M₀ ^ 5 ≤ P`
-  have hM_one : 1 ≤ M := one_le_two.trans hM_two
   set M₀ : ℝ := M ^ (9 * 𝔰.n) with hM₀_def
   set P : ℝ := (M₀ ^ 5) ^ 𝔰.n with hP_def
-  have hM₀ : M ≤ M₀ := le_self_pow₀ hM_one (by dsimp only [Shape.n]; omega)
-  have h_le_pow : M₀ ≤ M₀ ^ 5 := le_self_pow₀ (hM_one.trans hM₀) (by norm_num)
-  have h_pow_le : M₀ ^ 5 ≤ P := le_self_pow₀ (by linarith) (by dsimp only [Shape.n]; omega)
-  have hP_one : 1 ≤ P := hM_one.trans (hM₀.trans (h_le_pow.trans h_pow_le))
+  obtain ⟨hM_one, hM₀, h_le_pow, h_pow_le, hP_one⟩ :=
+    gramSection_scale_chain (𝔰 := 𝔰) hM_two (by dsimp only [Shape.n]; omega)
   obtain ⟨A, Ω, h_tube⟩ := exists_tube (𝔰 := 𝔰) (T := M₀ ^ 5) (by linarith)
   have hA_norm : ∀ y ∈ A, ‖(y : Matrix 𝔰.BesselIndex 𝔰.BesselIndex ℂ)‖ ≤ P ^ 20 := fun y hy ↦
     (h_tube.norm_le y hy).trans

@@ -357,6 +357,11 @@ independent columns of `y`, and `r + l = k`, the rank of `X₀`. Then there are 
 `[d] ^ (l n) · b ^ (366 n⁴ f) · [d'] ^ (n ϱ)` terms, where `d = M δ`, `d' = S.frameModulus j Z`,
 `[·]` is the generalised index, `b = S.b`, `n = ϱ + 1` the length of the frame and `f` the number of
 infinite places. -/
+private lemma encard_factor_eq_of_index {α : Type*} [Fintype α] {r d : ℝ} {l n : ℕ}
+    (h_index : r = d ^ l) (hn : card α = n) :
+    ENNReal.ofReal ((d ^ l) ^ n) = ENNReal.ofReal (r ^ card α) := by
+  rw [h_index, hn]
+
 lemma IsFrameSet.encard_le_of_conjTranspose_mul_eq (hB : S.IsFrameSet c B)
     (h_cellRank : ∀ p ∈ B, S.HasCellRank j p.2) (hZ : ∀ p ∈ B, S.frameProducts p.2 = Z)
     {p₀ : S.Classes × S.G E} (hp₀ : p₀ ∈ B) (hy : HasLeftInv y) (h_rank : r + l = 𝔰.k)
@@ -390,8 +395,8 @@ lemma IsFrameSet.encard_le_of_conjTranspose_mul_eq (hB : S.IsFrameSet c B)
   have h_index_ne : submoduleIndex (d • P) P ≠ 0 := by
     exact_mod_cast h_index.trans_ne (pow_pos (genIndex_pos d) l).ne'
   have h_factor : ENNReal.ofReal ((genIndex d.val ^ l) ^ 𝔰.n) =
-      ENNReal.ofReal ((submoduleIndex (d • P) P : ℝ) ^ card (Fin 𝔰.n)) := by
-    rw [h_index, Fintype.card_fin]
+      ENNReal.ofReal ((submoduleIndex (d • P) P : ℝ) ^ card (Fin 𝔰.n)) :=
+    encard_factor_eq_of_index h_index (Fintype.card_fin 𝔰.n)
   rw [h_factor]
   refine encard_le_of_coloring (fun p i ↦ ((↑) : E → 𝔸f E) ∘ (x p - x p₀).col i) h_index_ne h_mem
     fun D hD p₁ hp₁ h_congr ↦ ?_

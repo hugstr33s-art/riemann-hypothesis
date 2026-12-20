@@ -204,6 +204,10 @@ class IntegralPlace.IsLargeLatticeData (F : PlaceData ι T (m + 1)) :
 
 end
 
+private lemma isOpen_inv_of_isOpen {G : Type*} [TopologicalSpace G] [Group G]
+    [IsTopologicalGroup G] {s : Set G} (hs : IsOpen s) : IsOpen s⁻¹ :=
+  hs.inv
+
 /-- Let `T.G` be the unitary group of the form with middle block `T` over the finite place `A`, and
 K = `unitaryLevel integers 1 T.splitGram` its subgroup of isometries over the ring of integers.
 Let H = `T.besselH` be the fixer of the basis vectors outside `𝔰.κ`, and 𝖴 = `T.besselU` the group
@@ -225,7 +229,7 @@ lemma IntegralPlace.exists_right_invariant_measure_besselH :
   have h_closed : IsClosed (H : Set T.G) := isClosed_of_entries_eq_one mem_floorGroup
   have h_emb : MeasurableEmbedding (Subtype.val : H → T.G) :=
     .subtypeVal h_closed.measurableSet
-  have h_open : IsOpen (K : Set T.G)⁻¹ := IsOpen.inv unitaryLevel_open_compact.1
+  have h_open : IsOpen (K : Set T.G)⁻¹ := isOpen_inv_of_isOpen unitaryLevel_open_compact.1
   let K₀ : TopologicalSpace.PositiveCompacts H :=
     ⟨⟨Subtype.val ⁻¹' (K : Set T.G)⁻¹, unitaryLevel_open_compact.2.inv.preimage_val h_closed⟩,
       1, by rw [h_open.preimage_val.interior_eq]; simp⟩

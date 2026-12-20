@@ -303,9 +303,8 @@ theorem lintegral_shells_le {F : PlaceData ι T (m + 1)} (Z : F.IntermediateGrou
   have h_cover : f.support ⊆ ⋃ t : ℕ, F.dyadicShell t := by
     intro x hx
     obtain ⟨c, J, -, hJ_finite, -, -, h_den⟩ := exists_denominator_ideal (F := F) x
-    have h_pos : x ∈ F.positions :=
-      mem_positions_of_formMajorant_ne_zero Z (ne_bot_of_le_ne_bot hx hf)
-    have hxJ : x ∈ F.idealShell J := ⟨h_pos, h_den⟩
+    have hxJ : x ∈ F.idealShell J :=
+      ⟨mem_positions_of_formMajorant_ne_zero Z (ne_bot_of_le_ne_bot hx hf), h_den⟩
     exact Set.mem_iUnion.2 ⟨Nat.clog 2 J.cardQuot, Set.mem_iUnion₂.2 ⟨J, ⟨hJ_finite, rfl⟩, hxJ⟩⟩
   -- The mass of floor `j`, bounded in the gauge of scale `1`, where the loss is `2`.
   have h_mass : F.FloorMassLe j (2 ^ (99 * (𝔰.n * 13))) 1 := by

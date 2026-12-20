@@ -1009,9 +1009,7 @@ lemma exists_isResolutionProduct_of_isTightFrame (V : Space (P.E s) n ε) [hV : 
     refine prod_congr rfl fun i _ ↦ ?_
     rw [Function.comp_apply, map_neg, resolutionLinearForm_realImage, ← mul_neg]
     rfl
-  have h_int (p : ℕ) [Fact p.Prime] [PadicPlace p] : Space.IsIntegralValued ιₚ F :=
-    h_prod.isIntegralValued hN_ne hN hw.finiteImage_mem hx ha p
-  refine ⟨F, h_prod, h_int, ?_⟩
+  refine ⟨F, h_prod, fun p _ _ ↦ h_prod.isIntegralValued hN_ne hN hw.finiteImage_mem hx ha p, ?_⟩
   rw [hΘ]
   exact hS_theta
 

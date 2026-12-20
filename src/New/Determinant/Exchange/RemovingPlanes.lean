@@ -435,15 +435,12 @@ lemma theta_zeroTerm_stdColDatum_eq_zero {μ : NumberField.InfinitePlace E → �
     obtain ⟨-, -, h_subset⟩ := h_mem
     have h_ne : X.k ≠ 0 := fun h_zero ↦ by simpa [h_zero] using X.gram_lk
     exact U.coordMatrix_mul_ne_zero h_ne 1 (h_subset hw)
-  have h_kill (f : 𝒮 (W.hom U)) :
-      ℓ (Space.schrodingerOp (W.hom U) (star ⁻¹' 𝔠.ramifiedPlaces) Ψ f) = 0 :=
-    map_schrodingerOp_eq_zero_of_invariant hπ.disjoint_star (hΨ := hπ.isSchwartzBruhat h_mem) x 1
-      h_inv
-      h_supp f
   -- The datum is `Ψ` at the conjugates of the places `𝔠.ramifiedPlaces`, tensored with `v` and
   -- vacuum elsewhere.
   change ℓ (localDatum W U v (fun w ↦ stdColDatum 𝔠.semilocalChar z wᵀ) hπ) = 0
-  simpa [Ψ, localDatum, integrated_schrodingerOp] using h_kill _
+  simpa [Ψ, localDatum, integrated_schrodingerOp] using
+    map_schrodingerOp_eq_zero_of_invariant hπ.disjoint_star (hΨ := hπ.isSchwartzBruhat h_mem) x 1
+      h_inv h_supp _
 
 /-- If the theta function of every splitting zero-term slice of `F` vanishes, then
 `constTermAt A (replicateCol Unit x) F = 0` for every nonzero vector `x : b → E`. -/

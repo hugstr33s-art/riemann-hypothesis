@@ -77,6 +77,11 @@ section Weight
 variable {N k : ℕ} {W K : Type} [CommRing W] [IsLocalRing W] [Field K] [NeZero N]
   (T : FrobeniusCycle N W K)
 
+private lemma comp_equiv_symm_ne_zero {α β K : Type*} [Zero K] {e : α ≃ β} {F : α → K}
+    (hF : F ≠ 0) : F ∘ e.symm ≠ 0 := fun h ↦ hF <| by
+  ext x
+  simpa using congrFun h (e x)
+
 /-- Let `K` have characteristic `p` and `2 r ≤ k`. A non-zero `F` in `T.deepForms k n r τ` has
 `F β ≠ 0` for a monomial `β` of weight at least `τ`. The weight is the sum over the variables of the
 exponent (`exponentOf β`) times `P ^ (-2 r)` for a deep variable with `2 r ≤ b`, `1 / P` for a deep
@@ -148,9 +153,7 @@ theorem exists_le_weight_of_mem_deepForms [CharP K T.p] {n r τ : ℕ}
         T.depth k n r β < τ → (T.letterRep n g *ᵥ F) β = 0 := by
       simpa [deepForms, translatesIn, Ideal.mem_bot] using hF
     exact hmem g (hlevi g) β
-  have hG_ne : F ∘ e.symm ≠ 0 := fun h ↦ hF_ne <| by
-    ext β
-    simpa [e.right_inv] using congrFun h (e β)
+  have hG_ne : F ∘ e.symm ≠ 0 := comp_equiv_symm_ne_zero hF_ne
   obtain ⟨γ, hγ, hcost⟩ := cycle.exists_le_weight_of_mem_deepForms hk hG hG_ne
   obtain ⟨β, rfl⟩ := e.surjective γ
   refine ⟨β, by simpa using hγ, hcost.trans_eq ?_⟩

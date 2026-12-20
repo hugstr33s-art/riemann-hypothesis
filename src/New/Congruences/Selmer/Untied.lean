@@ -338,14 +338,13 @@ lemma IsTiedPrimes.frob_sub_one_smul_eq [ThePrime ℓ] (hp : IsTiedPrimes ℓ S�
       Filter.eventually_all.2 fun u ↦ (hp.isAuxPrimeDataAt u u.2).isLocallyConstant.eventually_eq 1
     filter_upwards [h_near] with g hg hg_inertia
     simp [hR_scalar g (h_unr g hg_inertia), eval_universalChar, hg]
-  have h_pow (g : Gal(Ω/E)) (hg : g ∈ inertiaAbove S₀ᶜ) : affineAction hc g ^ (ℓ ^ N) = 1 :=
-    affineAction_pow_eq_one hc (hR_scalar g (h_unr g hg))
-      (h_sum (dvd_eval_universalChar_sub_one lam hx_dvd g))
   obtain ⟨hv_off, -, -, hv_star_off⟩ := hp.auxiliary v v.property
   -- Tame inertia at `v` or at its conjugate, both off `S₀`, gives the relation for `R`.
   simpa only [sub_smul, one_smul, hR_smul] using
-    sub_one_smul_eq_of_isAuxPrimeDataAt hc hz_lc h_open h_pow (hp.isAuxPrimeDataAt v v.property)
-      hv_off hv_star_off b
+    sub_one_smul_eq_of_isAuxPrimeDataAt hc hz_lc h_open
+      (fun g hg ↦ affineAction_pow_eq_one hc (hR_scalar g (h_unr g hg))
+        (h_sum (dvd_eval_universalChar_sub_one lam hx_dvd g)))
+      (hp.isAuxPrimeDataAt v v.property) hv_off hv_star_off b
 
 namespace IsTiedPrimes
 

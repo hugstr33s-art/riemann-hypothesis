@@ -1106,10 +1106,7 @@ lemma exchange_theorem (σ : b ⊕ a ≃ n) (h_signs : negCount s = negCount t +
     rw [hc, show (card a - card n / 2 : ℤ) = e by omega, hL, h_value]
   have hL_ne : lValueProd 𝔪.places ν e ≠ 0 := hL.symm.trans_ne (lValueProdInt_pos 𝔠 e).ne'
   obtain ⟨_, hc_ne⟩ : C ≠ 0 ∧ c ≠ 0 := by simpa using hc.trans_ne (mul_ne_zero hL_ne hC₀)
-  have h_size : ‖c‖ ^ 2 = C₀ / C * lValueProd 𝔪.places ν e := by
-    field_simp
-    linear_combination hc
-  refine ⟨c, hc_ne, h_size, fun Φ Ψ h_matched ↦ ?_⟩
+  refine ⟨c, hc_ne, by field_simp; linear_combination hc, fun Φ Ψ h_matched ↦ ?_⟩
   -- matched functions modulo `𝔪` give the same data as matched functions on the completions
   obtain ⟨Φ', Ψ', h_locally_const, h_matched', hΦ, hΨ⟩ :
       ∃ (Φ' : Matrix a n (LocProd 𝔠.ramifiedPlaces) → ℂ)

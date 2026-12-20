@@ -768,13 +768,12 @@ lemma exists_mem_classUnipotent₀_frameImage_mul_eq [HasEnoughRootsOfUnity E 50
   have hP : IsIntMatrix O P := fun a b ↦ algebraMap_mem_Ô.2 (hZ_int a.castSucc b)
   have hσ_int : IsIntMatrix O (skewSolution P X α Y.det) :=
     isIntMatrix_skewSolution hP hX (fun a b ↦ hY.adjugate a b.castSucc) hY.det_mem
-  have hσ_solves : S.M • (skewSolution P X α Y.det * P) =
-      S.frameModulus j (S.frameProducts γ) • X := by
-    rw [skewSolution_mul h_gram h_solve, frameModulus, det_mul, det_conjTranspose, smul_assoc]
   obtain ⟨r, hr_mem, hr_move⟩ : ∃ r ∈ S.classUnipotent₀ c, frameImage (r * γ).val.val =
       frameImage γ.val.val + fromRows (S.M • (skewSolution P X α Y.det * P)) 0 :=
     exists_frameImage_mul_eq_add_fromRows c γ (conjTranspose_skewSolution h_gram) hσ_int
-  exact ⟨r, hr_mem, by rw [hr_move, hσ_solves, h_add]⟩
+  exact ⟨r, hr_mem, by
+    rw [hr_move, h_add, skewSolution_mul h_gram h_solve, frameModulus, det_mul, det_conjTranspose,
+      smul_assoc]⟩
 
 end New.Filling
 

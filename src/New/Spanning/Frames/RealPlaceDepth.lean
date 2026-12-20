@@ -131,6 +131,10 @@ private lemma unitary_coord_mem_Iic_prod_closedBall {ι : Type} [Fintype ι] [De
     _ = D.card * (L * M) ^ 2 := by simp
     _ ≤ L * (L * M) ^ 2 := by grw [D.card_le_univ, hL]
 
+private lemma four_le_of_four_le_nat_le {n : ℕ} {L : ℝ} (hn : 4 ≤ n) (hL : (n : ℝ) ≤ L) :
+    (4 : ℝ) ≤ L :=
+  le_trans (mod_cast hn) hL
+
 /-- Let `Q` be a unitary matrix and `O` the matrix of its columns in a set `D` of `s + 1` indices,
 out of `s + 1 + 3 n ≤ L` (`n = 𝔰.n`). For every `j` the integral of `(36 / |Oᴴ u|²)^s`
 over the `u` with entries of modulus at most `L^j` is at most `(L²)^(99 n (j+1))`. -/
@@ -142,9 +146,7 @@ private lemma setLIntegral_inv_normSq_le {ι : Type} [Fintype ι] [DecidableEq �
           (Q.val.submatrix id ((↑) : D → ι))ᴴ *ᵥ u‖ / 36))⁻¹ ^ s ≤
       (ENNReal.ofReal L ^ 2) ^ (99 * 𝔰.n * (j + 1)) := by
   have hn : 1 ≤ 𝔰.n := by simp [Shape.n]
-  have h_cols : (4 : ℝ) ≤ card ι := by
-    exact_mod_cast (show 4 ≤ card ι by omega)
-  have h4 : 4 ≤ L := h_cols.trans hL
+  have h4 : 4 ≤ L := four_le_of_four_le_nat_le (by omega) hL
   -- Pass to the basis `Q`; of the coordinates in `D` keep only `|Oᴴ u|²`, of law `μ`. The
   -- integral splits as a product.
   have : Nonempty D := (D.card_pos.1 (by lia)).coe_sort

@@ -141,6 +141,11 @@ self-adjoint adele `z` for which `S.localFrequency T z` is integral. Assume `β`
 vector `w` integral at `T`.
 `P` is a place structure on `LocProd T` whose character `P.ψ` is `x ↦ ψf E (-x / ϖ)`
 (`S.charOnPlaces T`). -/
+private lemma commRing_quadric_arg_eq {R : Type*} [CommRing R] {z b b' x w : R}
+    (h : (z - b') * (x - w) = 0) :
+    (b + z) * x = z * w + (b + b') * x - b' * w := by
+  linear_combination h
+
 lemma ψf_quadric_eq_mul (hψ : P.ψ = S.charOnPlaces T) {κ : Type} [Fintype κ] {β : 𝔸f E}
     (hβ : star (evalPlaces T β) = evalPlaces T β) (b : skewAdjoint (LocProd T))
     {z : selfAdjoint (𝔸f E)}
@@ -168,8 +173,7 @@ lemma ψf_quadric_eq_mul (hψ : P.ψ = S.charOnPlaces T) {κ : Type} [Fintype κ
       z * (star w ⬝ᵥ w - β') + S.adelicFrequency T (b + b') * (star x ⬝ᵥ x - β) -
         S.adelicFrequency T b' * (star w ⬝ᵥ w - β') := by
     rw [adelicFrequency_add, AddSubgroup.coe_add, AddSubgroup.coe_add]
-    linear_combination (z.val - S.adelicFrequency T b') * h_diff +
-      S.sub_adelicFrequency_mul_adeleOfLocal (T := T) z _
+    exact commRing_quadric_arg_eq (by rw [h_diff]; exact S.sub_adelicFrequency_mul_adeleOfLocal (T := T) z _)
   -- the last term is integral at `T`, so its phase is one
   have h_int : P.ψ (P.element * b' * evalPlaces T (star w ⬝ᵥ w - β')) = 1 := by
     have h_norm : evalPlaces T (star w ⬝ᵥ w - β') ∈ P.integers := by

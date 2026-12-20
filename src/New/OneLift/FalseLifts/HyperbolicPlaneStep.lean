@@ -367,8 +367,6 @@ lemma DescentsVanish.bddAbove_lift {A : Set (FinPlace E)} (hA : A.IsConjDisjoint
   set Θ : ThetaKernel (𝒮 (W'.hom V)) V W' := (pairThetaKer W' V (a * upsilonU1) 1).swap
   set φ : 𝒮 (W'.hom V) := integrated (W'.hom V) (polyVector (realSigns E (homSigns t 1)) P)
     (schrodingerOp (W'.hom V) A Ψ (vacElem (W'.hom V)))
-  have hφ : projOn (W'.hom V) A.conjClosureᶜ φ = φ := by
-    rw [projOn_integrated, projOn_schrodingerOp_vacElem _ disjoint_compl_right]
   let ℓ : 𝒮 (W'.hom V) →L[ℂ] ℂ := θ (W'.hom V) - θ (W.hom V) ∘L (D.homSource V).zeroTerm
   obtain ⟨K, hK⟩ := exists_norm_theta_sub_zeroTerm_le D (a * upsilonU1) hA P Ψ
   have hY_rapid : Y ∈ V.rapidFunctions := hY.mem_rapidFunctions fun _ _ ↦ rfl
@@ -384,7 +382,9 @@ lemma DescentsVanish.bddAbove_lift {A : Set (FinPlace E)} (hA : A.IsConjDisjoint
   have h_zero : ∫ h : G E (1 : n → ℤˣ), θ (W.hom V) ((D.homSource V).zeroTerm
       (pairWeil W' V (a * upsilonU1) 1 (γ * g, h) φ)) * Y h ∂V.quotMeasure = 0 := by
     simpa only [homSlice_zero, Fintype.card_unit, pow_one] using
-      h_vanish.integral_homSlice_eq_zero D hφ (γ * g)
+      h_vanish.integral_homSlice_eq_zero D
+        (show projOn (W'.hom V) A.conjClosureᶜ φ = φ by
+          rw [projOn_integrated, projOn_schrodingerOp_vacElem _ disjoint_compl_right]) (γ * g)
   have h_theta_int : Integrable
       (fun h ↦ θ (W'.hom V) (pairWeil W' V (a * upsilonU1) 1 (γ * g, h) φ) * Y h) V.quotMeasure :=
     Θ.integrable_theta_mul hY_rapid φ (γ * g)

@@ -234,9 +234,6 @@ lemma exists_sub_mem_deepElements_of_smul_sub_mem (hk : k.IsUnramified) {a : ℕ
     sub_mem ⟨smul_mem _ r.val hw'_exp, by simp [w', divFrobEZeroPow, hAw_ker]⟩ (h_reach hx)
   obtain ⟨h_const, h_inv⟩ : x - m ∈ S.deepElements i c :=
     sub_mem hx (locKisinPart_kerWithOrders_le_deepElements hm)
-  have hAw_sub : (↑(A w - p • r • w') : S.extensionLattice.Ambient) =
-      k.frobEUnit a ^ (1 : ℤ) • (w' : S.extensionLattice.Ambient) :=
-    sub_nsmul_divFrobEZeroPow (A w) hr
   have h_smul_eq : p • (x - m) = A ((p : ℤ_[p]) • x - w) + (A w - p • r • w') := by
     simp only [m, Nat.cast_smul_eq_nsmul, map_sub, map_nsmul, pow_zero, one_smul, smul_sub]
     abel
@@ -244,7 +241,7 @@ lemma exists_sub_mem_deepElements_of_smul_sub_mem (hk : k.IsUnramified) {a : ℕ
       invariantsMod (S.extensionLattice.withOrders i (raiseOrder c a u)) := by
     obtain ⟨-, h_deep_inv⟩ := h_reach.apply_mem_of_kerWithOrders_le
       locKisinPart_kerWithOrders_le_deepElements h_deep h_deep
-    rw [h_smul_eq, Submodule.coe_add, hAw_sub]
+    rw [h_smul_eq, Submodule.coe_add, sub_nsmul_divFrobEZeroPow (A w) hr]
     exact add_mem h_deep_inv (smul_sub_mem_withOrders
       (frobEUnit_zpow_smul_mem_withOrders a 1 hw'_exp fun l v _ ↦ by
         simpa only [raiseOrdersAt, eq_comm] using raiseOrder_le_raiseOrdersAt c a u l v))

@@ -137,11 +137,11 @@ lemma smul_chosenGLRep_eq_apply_of_triangular {V : Type*} [AddCommGroup V] [Modu
   let c : ℂ := ∏ i : O.TwistIndex, (O.tamePart (O.placeAt (.inr i)))⁻¹ (s (.inr i)).val.det
   have h_char : O.residueLevelChar ⟨σ⁻¹ * τ, h_level⟩ = c := by
     refine prod_congr rfl fun i _ ↦ ?_
-    have h_first : (τ (.inr i)).val.submatrix O.incl O.incl = (s (.inr i)).val :=
-      submatrix_eq_of_transpose_mul_inclMatrix (h_lower i)
     change (O.tamePart (O.placeAt (.inr i)))⁻¹
       (((σ⁻¹ * τ) (.inr i)).val.submatrix O.incl O.incl).det = _
-    rw [O.inv_chosenFirstBlock_mul_inr τ s i, h_first]
+    rw [O.inv_chosenFirstBlock_mul_inr τ s i,
+      show (τ (.inr i)).val.submatrix O.incl O.incl = (s (.inr i)).val from
+        submatrix_eq_of_transpose_mul_inclMatrix (h_lower i)]
   have h_act : π (k₀⁻¹ * k).val y = O.residueLevelChar ⟨σ⁻¹ * τ, h_level⟩ • y.val :=
     levelSpace_levelOf_apply y.prop _ _ (by simp [k₀, τ, reduceFamily_liftResidue])
   -- The factors at the chosen places cancel the scalar `d` in the definition of `chosenGLRep`.

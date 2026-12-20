@@ -606,6 +606,17 @@ power prime to the place and, for some inertia element `γ`, `det (R γ - 1)` an
 all large coefficient rings the image of a lattice spans all matrices and has a scalar at an element
 of cyclotomic character `D.levelPrime m ^ card r`; and an inertia element above `M` acts by a scalar
 `y` with `y ^ (ℓ ^ a * t) - 1` a unit for all `a` and `1 ≤ t ≤ 4 * card r + 2`. -/
+private lemma norm_pow_sub_one_eq_one_of_ord_one {ℓ : ℕ} [ThePrime ℓ]
+    {z y : PadicAlgCl ℓ} {e a t : ℕ}
+    (h_ord : IsOfFinOrder z) (hy_eq : y = z ^ e)
+    (h_ne : ∀ u : ℕ, y ^ (ℓ ^ (a + u) * t) ≠ 1) :
+    ‖y ^ (ℓ ^ a * t) - 1‖ = 1 := by
+  have h_norm : ‖z ^ (e * ℓ ^ a * t) - z ^ 0‖ = 1 := by
+    refine norm_pow_sub_pow_eq_one h_ord _ _ fun u hu ↦ h_ne u ?_
+    simpa only [hy_eq, pow_add, pow_mul, mul_left_comm, mul_comm, mul_assoc,
+      pow_zero, one_pow] using hu
+  simpa only [hy_eq, pow_mul, pow_zero] using h_norm
+
 lemma IsRepOfType.isMainSummandLike (hc : IsLiftSetting O c ϑ) {R : GalRep ℓ D.E r} {k : ℕ}
     {J : (D.E →+* ℂ) → Multiset ℤ} (hR : IsRepOfType (m := r) O k J (Selmer.scaledTypePoly O c) ∅ R)
     (hJ : IsMainSummandWeights D (card r) k J) : IsMainSummandLike D k J R := by
@@ -653,14 +664,10 @@ lemma IsRepOfType.isMainSummandLike (hc : IsLiftSetting O c ϑ) {R : GalRep ℓ 
   have h_unit (a t : ℕ) (ht : t ∈ Set.Icc 1 (4 * card r + 2)) :
       ‖τ y ^ (ℓ ^ a * t) - 1‖ = 1 := by
     have ht_le : t ∈ Set.Icc 1 (4 * D.r + 2) := ⟨ht.1, by grw [ht.2, hc.rank_le.1]⟩
-    have h_ne (u : ℕ) : y ^ (ℓ ^ (a + u) * t) ≠ 1 :=
-      fun hu ↦ not_q₂_dvd_mul_pow_mul hj ht_le (a + u) (hy.dvd_of_pow_eq_one _ hu)
     have hτy : τ y = τ ξ ^ e := by rw [← map_pow, hy.pow_eq ξ hξ]
-    have h_norm : ‖τ ξ ^ (e * ℓ ^ a * t) - τ ξ ^ 0‖ = 1 := by
-      refine norm_pow_sub_pow_eq_one h_ord _ _ fun u hu ↦ h_ne u (hτ ?_)
-      simpa only [pow_add, pow_mul, pow_right_comm, map_pow, hτy, map_one, pow_zero,
-        one_pow] using hu
-    simpa only [hτy, pow_mul, pow_zero] using h_norm
+    refine norm_pow_sub_one_eq_one_of_ord_one h_ord hτy fun u hu ↦
+      not_q₂_dvd_mul_pow_mul hj ht_le (a + u) (hy.dvd_of_pow_eq_one _ (hτ ?_))
+    simpa only [map_pow, map_one] using hu
   have h_inertia : (↑(s ^ e) : AbsGal D) ∈
       inertiaAbove (placesAboveM D \ placesDividing D.E ℓ) :=
     ⟨w, ⟨hwM, hwℓ⟩, A, hA, (s ^ e).prop⟩

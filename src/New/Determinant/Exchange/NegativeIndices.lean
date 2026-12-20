@@ -372,6 +372,11 @@ private lemma conj_mulSingle_mem_stabilizer {s : n → ℤˣ} {x' : Matrix n b (
       ext; simp [mul_assoc]
     exact (congrArg (· * x'.map Prod.snd) hp_fin).trans (Matrix.one_mul _)
 
+private lemma isClosed_preimage_eq {G X : Type*} [TopologicalSpace G]
+    [TopologicalSpace X] [T1Space X] (f : G → X) (hf : Continuous f) (x : X) :
+    IsClosed (f ⁻¹' {x}) :=
+  isClosed_singleton.preimage hf
+
 /-- Let `C` be the elements of the stabiliser of an adelic frame `x'` that lie in the conjugate of
 `maxCompact E s` by `u⁻¹` at the real place `τ`, with an invariant probability measure `κ`. Suppose
 that only the zero functional on Fock space is invariant, for the weight `μ` of `ν`, under the
@@ -396,7 +401,7 @@ lemma New.Exchange.integral_theta_pairWeil_stabilizer_eq_zero {s : n → ℤˣ} 
   let w : G E s := (mulSingle τ u⁻¹, 1)
   let C : Subgroup S := (ConjAct.toConjAct w • maxCompact E s).subgroupOf S
   have hS : IsClosed (S : Set (G E s)) :=
-    isClosed_singleton.preimage (f := fun h : G E s ↦ G.adeleMatrix h * x') (by fun_prop)
+    isClosed_preimage_eq (fun h : G E s ↦ G.adeleMatrix h * x') (by fun_prop) x'
   have hC : IsCompact (C : Set S) := (isCompact_maxCompact.smul _).preimage_val
   have : CompactSpace C := isCompact_iff_compactSpace.1 hC
   let A (c : C) : 𝒮 (Z.hom Y) →L[ℂ] ℂ := θ (Z.hom Y) ∘L pairWeil Z Y ν δ (1, k * (c * w))

@@ -443,12 +443,11 @@ private lemma rationalPart_quotient_mem_level (hp : l.valuation E p = exp (-1))
         (u.val⁻¹ * (ofSplitPlace hl (edgeStep q p r (C.rep x') b'.out))⁻¹ * u) := by
       simp [y, η, u, q, C.embFin_rationalPart, h_origin, mul_assoc]
     simp +contextual [h_eq, atPlace_ofSplitPlace_of_ne]
-  have h_int : (y * u).atPlace l ∈ localIntGL n l := by
-    have h_rep (z : StdClasses K) := C.rep_mem_integralAbove z l (natCast_mem_of_valuation_eq hp)
-    simpa [y, atPlace_embFin] using mul_mem (mul_mem (mul_mem (inv_mem (h_rep x)) hη_l) (h_rep x'))
-      (atPlace_mem_localIntGL_of_isLevel u l)
   exact ⟨hη, (mul_mem_cancel_right u.property).1
-    (hK ⟨(mem_stdLevel_iff_of_supportedOn h_support).2 (by simpa using h_int), h_support⟩)⟩
+    (hK ⟨(mem_stdLevel_iff_of_supportedOn h_support).2 (by
+      have h_rep (z : StdClasses K) := C.rep_mem_integralAbove z l (natCast_mem_of_valuation_eq hp)
+      simpa [y, atPlace_embFin] using mul_mem (mul_mem (mul_mem (inv_mem (h_rep x)) hη_l) (h_rep x'))
+        (atPlace_mem_localIntGL_of_isLevel u l)), h_support⟩)⟩
 
 /-- Let `p` be a uniformizer at the split place `l`, let the level `K` be maximal at `l`, and let
 the rational points act freely on the cosets of `K`. An edge is a pair `(x, b)` of a class `x` at

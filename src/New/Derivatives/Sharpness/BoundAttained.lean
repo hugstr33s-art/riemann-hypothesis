@@ -574,9 +574,8 @@ theorem exists_rpow_neg_localPrimeSumTotal_le_norm_coeff {P : Parameters} (D : D
       D.leastValLE_twelve h_near hw (i₀ := i₀) fun x ↦ hi₀ x.1
   obtain ⟨γ, y₀, hγ, h_coeff⟩ := D.exists_le_norm_coeff_indicatorDatum hw h_degree h_leastVal h𝔪 y
   -- `v(ν!)` as a sum over the infinite places, as `rpow_neg_le_norm_div_mul_prod` takes it.
-  have h_valFactorial : valFactorial p ν = ∑ τ : D.Φ, (padicValNat p (ν (τ, ()))! : ℝ) := by
-    simp only [valFactorial, sum_prod_type, Fintype.sum_unique, PUnit.default_eq_unit]
-  rw [h_valFactorial] at h_coeff
+  rw [show valFactorial p ν = ∑ τ : D.Φ, (padicValNat p (ν (τ, ()))! : ℝ) by
+    simp only [valFactorial, sum_prod_type, Fintype.sum_unique, PUnit.default_eq_unit]] at h_coeff
   exact ⟨γ, y₀, hγ, rpow_neg_le_norm_div_mul_prod p (NeZero.ne D.M) hy
     (fun τ ↦ D.lossProduct_ne_zero _) (fun τ ↦ factorial_ne_zero _) h_coeff⟩
 

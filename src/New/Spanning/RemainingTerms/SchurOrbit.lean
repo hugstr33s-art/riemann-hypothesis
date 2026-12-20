@@ -352,11 +352,11 @@ lemma HasCellRank.exists_isLatticeTranslate (h_rank : S.HasCellRank j γ) {p₀ 
     simp [Units.smul_def, ideleM_val]
   let l : Matrix 𝔰.κ (Fin (min 𝔰.ϱ j)) E := (S.M : E)⁻¹ • (x * ξ')
   have hl : S.classCoordX₀ c * finAdeleMatrix l = Wᴴ := by
-    have h_cancel : (((S.M : E)⁻¹ : E) : 𝔸f E) * (S.M : 𝔸f E) = 1 := by
-      simpa [Nat.Prime.ne_zero, -Nat.cast_mul] using
-        (map_mul (algebraMap E (𝔸f E)) (S.M : E)⁻¹ S.M).symm
     rw [finAdeleMatrix_smul, finAdeleMatrix_mul, Matrix.mul_smul, ← Matrix.mul_assoc, h_adelic,
-      Matrix.smul_mul, Matrix.mul_assoc, ← finAdeleMatrix_mul, h_inv, smul_smul, h_cancel]
+      Matrix.smul_mul, Matrix.mul_assoc, ← finAdeleMatrix_mul, h_inv, smul_smul,
+      show (((S.M : E)⁻¹ : E) : 𝔸f E) * (S.M : 𝔸f E) = 1 by
+        simpa [Nat.Prime.ne_zero, -Nat.cast_mul] using
+          (map_mul (algebraMap E (𝔸f E)) (S.M : E)⁻¹ S.M).symm]
     simp
   have h_rational : x = S.M • (l * ξ) := by
     -- `classCoordX₀ c` has a left inverse, so it is enough to compare coordinates.

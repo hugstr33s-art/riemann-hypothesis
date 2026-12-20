@@ -679,6 +679,10 @@ lemma sq_sum_globalWeight_le [S.IsAdmissible] {A : Finset Eˣ}
       exact Finset.sum_nonneg fun p _ ↦ S.globalWeight_nonneg T i _
     _ ≤ _ := by grw [← mul_assoc, ← pow_mul, ← pow_add, h_exp]
 
+private lemma le_pow_of_le_real {x b : ℝ} {d : ℕ} (hxb : x ≤ b) (hb : 1 ≤ b) (hd : d ≠ 0) :
+    x ≤ b ^ d :=
+  hxb.trans (le_self_pow₀ hb hd)
+
 /-- The sieve. Let `b = S.b`, `M = S.M` and `N = S.N` be the size parameter, the level and the prime
 of the admissible filling data `S`, let `k`, `ϱ`, `n = ϱ + 1` be the parameters of its shape `𝔰`,
 and let `f` be the number of infinite places. Let `U ⊆ A`, let `1 / M` be integral off `T` and
@@ -741,12 +745,11 @@ theorem sieve [S.IsAdmissible] {A : Finset Eˣ}
   have hy (p : Fin 𝔰.ϱ → A) (t : Eˣ) : (·.2) ∘ S.scaledHead T p t = y p t := by
     ext
     simp [y, scaledHead, scaledEntry, ratPoint, IsUnit.map]
-  have len_le : 2 * (𝔰.ϱ + 1 : ℕ) ≤ S.b ^ (𝔰.n ^ 9 * numInfPlaces E) := by
-    have h_nat : 2 * (𝔰.ϱ + 1) ≤ 𝔰.k := by linarith [S.thousand_mul_le_k]
-    calc
-      _ ≤ (𝔰.k : ℝ) := mod_cast h_nat
-      _ ≤ S.b := S.k_le_b
-      _ ≤ _ := le_self_pow₀ hb (by simp [Fintype.card_ne_zero])
+  have len_le : 2 * (𝔰.ϱ + 1 : ℕ) ≤ S.b ^ (𝔰.n ^ 9 * numInfPlaces E) :=
+    le_pow_of_le_real
+      ((by exact_mod_cast (by linarith [S.thousand_mul_le_k] : 2 * (𝔰.ϱ + 1) ≤ 𝔰.k) :
+          (2 * (𝔰.ϱ + 1 : ℕ) : ℝ) ≤ 𝔰.k).trans S.k_le_b)
+      hb (by simp [Fintype.card_ne_zero])
   calc
     _ = ∑ t ∈ U, (S.entryDensity T A J 𝔰.ϱ (S.scaledEntry T 𝔰.ϱ t)).re := by
       simp only [re_sum, entryDensity_scaledEntry, J, hx, hy]

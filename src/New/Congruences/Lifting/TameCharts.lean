@@ -580,14 +580,13 @@ lemma exists_normal_fixer_index_coprime {e : ℕ} {f : ℕ+} (hf : ¬p ∣ f)
   -- An element of `V` multiplies `ϖ` by the root of unity `g ϖ / ϖ`, which it fixes.
   have pow_mem_U {g : Gp p} (hg : g ∈ V) : g ^ N ∈ U :=
     mem_U.mpr ⟨pow_mem hg N, pow_apply_eq_self_of_fixes_roots (quot_pow g) (mem_V.mp hg)⟩
-  -- Every `g` raises a root of unity `ζ` to some power `p ^ n`, and `p ^ f ≡ 1`, so `g ^ f ∈ V`.
-  have pow_mem_V (g : Gp p) : g ^ f.val ∈ V :=
-    mem_V.mpr fun _ hζ ↦ pow_apply_eq_self_of_pow_sub_one hN g hζ
   -- Every (f * N)-th power lies in U, so its index divides a power of f * N.
   have : U.toSubgroup.FiniteIndex := ⟨Subgroup.index_ne_zero_of_finite⟩
   obtain ⟨m, hm⟩ : ∃ m, U.index ∣ (f * N) ^ m :=
     U.toSubgroup.exists_index_dvd_pow_of_forall_exists_pow_pow_mem fun g ↦
-      ⟨1, by rw [pow_one, pow_mul]; exact pow_mem_U (pow_mem_V g)⟩
+      ⟨1, by
+        rw [pow_one, pow_mul]
+        exact pow_mem_U (mem_V.mpr fun _ hζ ↦ pow_apply_eq_self_of_pow_sub_one hN g hζ)⟩
   exact ⟨U, fun g ↦ by rw [mem_U, mem_V, fixes_roots_iff_fixesLambda], U_normal, .of_dvd_left hm
     ((hp.out.coprime_iff_not_dvd.2 (hp.out.not_dvd_mul hf hN)).symm.pow_left m)⟩
 

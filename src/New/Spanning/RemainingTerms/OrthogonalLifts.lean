@@ -471,6 +471,12 @@ private lemma isotropicRowsIndex_dvd_submoduleIndex_second
       fun a ↦ Set.mem_of_eq_of_mem (h_col (inr a.val)) (col_mem_colLattice a))
     fun a ↦ ⟨inr a, h_col (inr a)⟩
 
+private lemma relIndex_chain_mul {A : Type*} [AddGroup A] {L₁ L₂ L₃ L₄ : AddSubgroup A}
+    (h₁₂ : L₁ ≤ L₂) (h₂₃ : L₂ ≤ L₃) (h₃₄ : L₃ ≤ L₄) :
+    L₁.relIndex L₂ * L₂.relIndex L₃ * L₃.relIndex L₄ = L₁.relIndex L₄ := by
+  rw [AddSubgroup.relIndex_mul_relIndex _ _ _ h₁₂ h₂₃,
+    AddSubgroup.relIndex_mul_relIndex _ _ _ (h₁₂.trans h₂₃) h₃₄]
+
 /-- Let `k` be a finite-adelic element such that the frame `e₁, …, e_ϱ, z` and its image under `k`
 (`framePair k`) are integral. Let `Λ` be the standard lattice of integral vectors and `I` the span
 of the columns of `ι`. Let these columns be a basis of `Λ ∩ I`, orthogonal to the frame and its
@@ -522,9 +528,8 @@ lemma isotropicRowsIndex_mul_dvd_submoduleIndex
   have h₃₄ : L₃ ≤ L₄ :=
     le_inf (colLattice_le fun x a ↦ hq.isIntMatrix_coord.mul hk' a x) LinearMap.map_le_range
   have h_chain : submoduleIndex L₁ L₂ * submoduleIndex L₂ L₃ * submoduleIndex L₃ L₄ =
-      submoduleIndex L₁ L₄ := by
-    rw [AddSubgroup.relIndex_mul_relIndex _ _ _ h₁₂ h₂₃,
-      AddSubgroup.relIndex_mul_relIndex _ _ _ (h₁₂.trans h₂₃) h₃₄]
+      submoduleIndex L₁ L₄ :=
+    relIndex_chain_mul h₁₂ h₂₃ h₃₄
   exact (mul_dvd_mul (mul_dvd_mul h_first h_second) h_torsion).trans
     (h_chain.dvd.trans (submoduleIndex_colLattice_dvd_preimageLattice (Ô E) h_span))
 

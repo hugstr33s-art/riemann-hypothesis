@@ -413,6 +413,15 @@ private lemma gradedLattice_stringBlock_mul {S : Type*} [CommRing S] [StarRing R
 
 variable [Fintype ι]
 
+private lemma fromBlocks_conj_diag {α β R : Type*} [Ring R] [StarRing R]
+    [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
+    (T : Matrix α α R) (Z : Matrix β α R) (D : Matrix β β R) (G : Matrix β β R) :
+    (fromBlocks T 0 Z D)ᴴ * fromBlocks 1 0 0 G * fromBlocks T 0 Z D =
+      fromBlocks (Tᴴ * T + Zᴴ * G * Z) (Zᴴ * G * D) (Dᴴ * G * Z) (Dᴴ * G * D) := by
+  simp only [Matrix.fromBlocks_conjTranspose, Matrix.conjTranspose_zero,
+    Matrix.fromBlocks_multiply, Matrix.mul_one, Matrix.mul_zero, add_zero, zero_add,
+    Matrix.zero_mul]
+
 /-- Let `e` index `X ⊕ Unit` and a string of `s` vectors by `ι`. Let `J = New.gradedGram e N` be the
 form that is the identity on `X ⊕ Unit` and pairs string vectors `b` and `s - 1 - b` to `1`, or to
 `-N` if they are equal, carried from `S` to the star ring `R` by `f`; write `π̄ = star π` and
@@ -453,9 +462,8 @@ lemma gram_gradedLatticeBasis_eq_gluedGram
       implies_true, and_self, fromBlocks_apply₁₂, Matrix.zero_apply, fromBlocks_apply₂₁,
       fromBlocks_apply₂₂, of_apply, G]
   have h_blocks : (fromBlocks T 0 Z D)ᴴ * fromBlocks 1 0 0 G * fromBlocks T 0 Z D =
-      fromBlocks (Tᴴ * T + Zᴴ * G * Z) (Zᴴ * G * D) (Dᴴ * G * Z) (Dᴴ * G * D) := by
-    simp only [fromBlocks_conjTranspose, conjTranspose_zero, fromBlocks_multiply, mul_one,
-      Matrix.mul_zero, add_zero, zero_add, Matrix.mul_one, Matrix.zero_mul]
+      fromBlocks (Tᴴ * T + Zᴴ * G * Z) (Zᴴ * G * D) (Dᴴ * G * Z) (Dᴴ * G * D) :=
+    fromBlocks_conj_diag T Z D G
   have h_gram : (fromBlocks T 0 Z D)ᴴ * fromBlocks 1 0 0 G * fromBlocks T 0 Z D =
       gluedGram (N : R) 0 := by
     simp only [h_blocks, h_X, h_mixed, h_string, gluedGram, C]

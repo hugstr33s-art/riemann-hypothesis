@@ -173,6 +173,10 @@ translates at `w j`, such that for all `g` in the Galois group, `Nm_j tr[(γ - 1
 `∂ tr[(γ - 1) g] ≡ Nm_j tr[(φ - 1) H(φ) g]`, where `Nm_j` is the sum over `GL_n(𝔽_w)` at `w = w j`,
 and such that each `g ∈ GL_n(𝔽_w)` has an integral operator `Z` with `c ∂ (g - 1) ≡ Nm_j Z` and
 `δ Nm Z = 0`. -/
+private lemma natCast_eq_one_of_dvd_sub_one {R : Type*} [Ring R] {m q : ℕ}
+    (hm : (m : R) = 0) (hq : 1 ≤ q) (hdvd : m ∣ q - 1) : (q : R) = 1 := by
+  simpa [hq, sub_eq_zero] using hm.symm.dvd.trans hdvd.natCast
+
 theorem exists_mul_traceElement_tameGenerator_eq_frob
     (hQ : ∀ j : J, D.IsOffLevel (ℓ := ℓ) ![] (Q.place j))
     (hN : IsGalRepTwist N a) (ha : ∀ j : J, a (Q.frobData j).isPlaceOver.tameGenerator = 1)
@@ -217,9 +221,8 @@ theorem exists_mul_traceElement_tameGenerator_eq_frob
     -- and read `γ` as the diamond element.
     have comm (s : D.heckeAlgebra Q.place) : Commute (σ (cosetNormInv ρ K)) (σ (heckeAction s)) :=
       (localOperators.commute_heckeAction Tr'_mem s).symm.map σ
-    have q_one : ((Q.place j).q : R) = 1 := by
-      simpa [(FinPlace.one_lt_q _).le, sub_eq_zero]
-        using hσ_char.symm.dvd.trans (Q.dvd_q_sub_one j).natCast
+    have q_one : ((Q.place j).q : R) = 1 :=
+      natCast_eq_one_of_dvd_sub_one hσ_char (FinPlace.one_lt_q _).le (Q.dvd_q_sub_one j)
     rw [← tameTrace_one]
     calc _ = -(σ (cosetNorm ρ K) * σ (B ZMod.valMinAbs * heckeAction (tameTrace Q hN j 1 g)) *
             σ (cosetNormInv ρ K)) := by

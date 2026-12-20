@@ -259,13 +259,13 @@ lemma exists_norm_mul_lastPathPairing_le_one : ∃ N ≠ (0 : ℕ),
   let w : WeylIndex (D.LastPathIndex true D.m) (D.lastPathColumns true) → ℂ_[p] :=
     weylRep (D.lastPathColumns true) (D.lastPathDetExp true D.m)
       (fun τ ↦ (U.block (D.gridDiagEquiv D.m) (g⁻¹, u')).val.map (f τ)) *ᵥ ιₚ ∘ v
-  have hw' : ∀ i, ‖w' i‖ ≤ 1 := (pi_norm_le_iff_of_nonneg one_pos.le).1 hv'
   have hw : ∀ i, ‖w i‖ ≤ 1 := by
     simpa [u', weylGauge, lastPathBlockPoint, ← map_inv, pi_norm_le_iff_of_nonneg] using hv
   -- Elements of norm at most `1` form a subring, which contains the entries of `w'` and `w`.
   have h_int : ‖w' ⬝ᵥ D.lastPathBranching.map (↑) *ᵥ w‖ ≤ 1 :=
     NormedField.valuation.integer.sum_mem fun i _ ↦
-      mul_mem (hw' i) (sum_mem fun k _ ↦ mul_mem (by simp) (hw k))
+      mul_mem ((pi_norm_le_iff_of_nonneg one_pos.le).1 hv' i)
+        (sum_mem fun k _ ↦ mul_mem (by simp) (hw k))
   have h_char : w' ⬝ᵥ D.lastPathBranching.map (↑) *ᵥ w = (∏ τ, χ τ : ℂ_[p]ˣ) * ιₚ
     (D.lastPathPairing v' v) := by
     simpa only [D.map_lastPathPairing ιₚ] using

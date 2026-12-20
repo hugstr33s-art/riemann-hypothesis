@@ -844,6 +844,16 @@ the point `x`, cut off at `1`. Let `d ≥ 10` be at least the number `f` of infi
 on the real group of `V` is integrable. The period against `F` of the series with centre `x ⊕ 1`
 differs from the volume of `principalLevel n a` times `realConv ψ F x` by at most that volume times
 `sliceConst A α ω * S * (10 / d)`. -/
+private lemma New.Exchange.integrable_translatedCoeff_slice {E n : Type} {s : n → ℤˣ}
+    [Field E] [CMType E] [Fintype n] [DecidableEq n] {A : ℕ}
+    {l : NumberField.InfinitePlace E → HCParam (s ⊕ᵥ (1 : Unit → ℤˣ))}
+    (hA_sq : 8 * (card n + 1) ^ 2 < A)
+    (h_gap : ∀ w : NumberField.InfinitePlace E, (l w).HasLargeGap (2 * A))
+    (ω α g : GInf E (s ⊕ᵥ (1 : Unit → ℤˣ))) :
+    Integrable fun r : GInf E s ↦ translatedCoeff l α ω (g * inl s 1 ∘ r) :=
+  (integrable_translatedCoeff_and_integral_norm_le hA_sq h_gap ω α g one_pos
+    fun r ↦ (le_prod_opNorm fun w ↦ g w * inl s 1 (r w)).1).1
+
 lemma New.Exchange.norm_poincare_period_sub_le {E n : Type} {s : n → ℤˣ} [Field E] [CMType E]
     [Fintype n] [DecidableEq n] {V : Space E n s} [HasEnoughRootsOfUnity E 5040]
     {F : G E s → ℂ} {S : ℝ} {a : NumberField.RingOfIntegers E} {R : ℝ} {A : ℕ} {d : ℝ}
@@ -871,11 +881,7 @@ lemma New.Exchange.norm_poincare_period_sub_le {E n : Type} {s : n → ℤˣ} [F
   let kernel (g : G E (s ⊕ᵥ 1)) : ℂ :=
     poincareKernel (translatedCoeff l α ω) (principalLevel (n ⊕ Unit) a) g
   let term (γ : Z.Γ) (h : G E s) : ℂ := kernel (transl γ h) * F h
-  have slice_int (g : GInf E (s ⊕ᵥ 1)) :
-      Integrable fun r : GInf E s ↦ translatedCoeff l α ω (g * inl s 1 ∘ r) :=
-    (integrable_translatedCoeff_and_integral_norm_le hA_sq h_gap ω α g one_pos
-      fun r ↦ (le_prod_opNorm fun w ↦ g w * inl s 1 (r w)).1).1
-  refine ⟨by simpa only [one_mul] using slice_int 1, ?_⟩
+  refine ⟨by simpa only [one_mul] using New.Exchange.integrable_translatedCoeff_slice hA_sq h_gap ω α 1, ?_⟩
   have S_nonneg : 0 ≤ S := (norm_nonneg _).trans (hS x)
   -- `reps` represents the cosets, `supp` those meeting the level condition, `base` is that of `1`
   obtain ⟨reps, hC, one_mem⟩ := ((inlLine E s).range.subgroupOf Z.Γ).exists_isComplement_left 1

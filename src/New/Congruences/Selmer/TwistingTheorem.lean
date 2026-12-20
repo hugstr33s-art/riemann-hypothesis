@@ -252,10 +252,8 @@ lemma SelmerDatum.TwistedLengthLe.hasDivisibleSelmerLengthLe {n : Type} [Fintype
       apply_eq_smul := h_scalar
       isUnit_sub_one := T.isUnit_ζ_sub_one.map e
       mem_inertiaAbove := ⟨v, hvℓ, hγ⟩ }
-  have h_length :
-      crystallineSelmerLength (twistRep (.id O') ψ' u) Q T.γ ≤ T.divisibleLength Q e ψ' :=
-    divisibleSelmerLength_le_divisibleLength T rfl h_places h_rel
-  exact ⟨u, ψ', e T.ζ, h_twisted, (normLength_mono h_length).trans h_le⟩
+  exact ⟨u, ψ', e T.ζ, h_twisted,
+    (normLength_mono (divisibleSelmerLength_le_divisibleLength T rfl h_places h_rel)).trans h_le⟩
 
 /-- For each of the two primes `p_i = D.levelPrime i` of the admissible data `D`, the number
 `4 v(p_i - 1) + 2 ^ (-ℓ)` is at most

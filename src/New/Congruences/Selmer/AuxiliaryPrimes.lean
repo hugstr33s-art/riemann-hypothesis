@@ -129,6 +129,10 @@ section LocalLog
 
 variable {E : Type*} [Field E]
 
+private lemma right_ne_zero_of_eq_one_add_mul {a b c : ℕ} (ha : 1 < a)
+    (h : a = 1 + b * c) : c ≠ 0 :=
+  fun hc ↦ ha.ne' (by simpa [hc] using h)
+
 /-- A discrete logarithm at `P`: let `P.q = 1 + q * k` and let the residue of the local unit `u`
 generate the units of the residue field. Then some character of `E_Pˣ` to `ℤ/q` sends `u` to the
 generator `1` and is trivial on every `t` with `t ≡ 1` or `t ^ k ≡ 1` modulo `P`. -/
@@ -169,7 +173,7 @@ lemma exists_discreteLog [NumberField E] {P : FinPlace E} {q k : ℕ} (hk : P.q 
   have h_dvd : (q * k : ℤ) ∣ e * k := by
     simpa [← he, ← zpow_natCast, ← zpow_mul, ← orderOf_dvd_iff_zpow_eq_one, h_order]
       using h_residue_pow
-  have hk_ne : k ≠ 0 := fun h ↦ P.one_lt_q.ne' (by simpa [h] using hk)
+  have hk_ne : k ≠ 0 := right_ne_zero_of_eq_one_add_mul P.one_lt_q hk
   have hq_dvd : (q : ℤ) ∣ e := Int.dvd_of_mul_dvd_mul_right (Int.natCast_ne_zero.2 hk_ne) h_dvd
   simpa [lg, ← he, h_log, ← orderOf_dvd_iff_zpow_eq_one] using hq_dvd
 

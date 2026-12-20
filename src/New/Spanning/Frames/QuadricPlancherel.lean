@@ -149,10 +149,7 @@ lemma fourierSqNormLe_floorQuadricMeasure (ξ : Aˣ) {ρ : Measure (𝔰.BesselI
   refine (IsSolvedIn.fourierSqNormLe (inner := .inr ∘ .inr ∘ .inl ∘ F.freeIndex)
     (h_solved' blk' h_inj' (i + 4)) (h_solved blk h_inj₀ (j + 4))
     (Γ.isCompact_ofSize (i + 4)).measurableSet ?_ ?_ ξ).mono ?_
-  · have h_incl : Function.Injective
-        (.inr ∘ .inr ∘ .inl : ι → Fin 2 ⊕ FloorPairs b m ⊕ ι ⊕ FloorPairs b m) :=
-      Sum.inr_injective.comp (Sum.inr_injective.comp Sum.inl_injective)
-    simpa only [Sum.comp_elim, Function.comp_assoc] using h_incl.comp h_inj
+  · simpa only [Sum.comp_elim, Function.comp_assoc] using floorBasis_orthonormal_injective.comp h_inj
   · -- the rows of the Gram matrix at the orthonormal vectors are those of the identity
     rintro (i | i) (k | k | k | k) <;> simp [Matrix.one_apply]
   · -- the outer coordinates and one block cost `Λ ^ (99 n (l + 6))` at size `l + 4`

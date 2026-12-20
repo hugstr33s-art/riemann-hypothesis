@@ -285,6 +285,11 @@ lemma integral_withDensity_mul_eq_mul {𝕜 : Type*} [RCLike 𝕜] {α : GInf E 
   rw [volume_eq_prod, ← prod_withDensity hα hψ.coe_nnreal_ennreal, integral_prod_mul,
     integral_withDensity_eq_integral_smul hψ]
 
+private lemma measurable_prod_mul_nnreal {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    {f : α → ENNReal} {g : β → NNReal} (hf : Measurable f) (hg : Measurable g) :
+    Measurable fun p : α × β ↦ f p.1 * (g p.2 : ENNReal) :=
+  (hf.comp measurable_fst).mul (hg.coe_nnreal_ennreal.comp measurable_snd)
+
 omit [Fintype X] in
 /-- Given a level `A`, a left-invariant measure `η` on `Y.besselFin` giving
 `Y.besselFin ⊓ A` mass one, a measurable cutoff `β` on `G E ε` with unit `Y.besselGroup`-orbit
@@ -323,8 +328,7 @@ private lemma orbit_weight_properties (A : Subgroup (Gf E ι)) [IsLevel A]
   let _ : HSMul Y.besselFin (Gf E ι ⧸ J) (Gf E ι ⧸ J) := instHSMul
   have hψ_meas : Measurable fun g : Gf E ι ↦ ψ g :=
     ((continuous_of_discreteTopology (f := ψ)).comp QuotientGroup.continuous_mk).measurable
-  have hw_meas : Measurable w :=
-    (hα_meas.comp measurable_fst).mul (hψ_meas.coe_nnreal_ennreal.comp measurable_snd)
+  have hw_meas : Measurable w := measurable_prod_mul_nnreal hα_meas hψ_meas
   refine ⟨hα_meas, hψ_meas, hw_meas, fun t ↦ ?_⟩
   calc
     _ = ∫⁻ u : Y.besselFin, ψ (u⁻¹ • (t.2 : Gf E ι ⧸ J)) ∂η :=

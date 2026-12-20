@@ -239,8 +239,7 @@ lemma exists_isAnnihilatingRow_of_one_le (h_unit : IsUnit (x.submatrix ι id).de
     rw [sub_vecMul, inclMatrix_mulVec_vecMul, single_one_vecMul, sub_eq_zero]
     exact congrFun h_mul a
   have μ_apply (c : r) : μ (ι c) = y a c := by
-    have h_ne : ι c ≠ a := fun h ↦ ha ⟨c, h⟩
-    simp [μ, inclMatrix_mulVec_apply_embedding, h_ne]
+    simp [μ, inclMatrix_mulVec_apply_embedding, show ι c ≠ a from fun h ↦ ha ⟨c, h⟩]
   have μ_le (c : n) (hc : c ∉ Set.range ι) : v (μ c) ≤ 1 := by
     obtain rfl | h := eq_or_ne c a <;> simp [μ, inclMatrix_mulVec_apply_of_notMem_range ι _ hc, *]
   refine exists_isAnnihilatingRow_of_max (b := b) hμ ?_ (fun c ↦ ?_) fun h_not c hc ↦ ?_

@@ -216,10 +216,9 @@ lemma exists_scalar_mul_besselS {γ : S.G E} {c c' : S.Classes} {s : S.ResidueGL
       val_scalarIsometry_inv_mul _ hζ γ
     rw [hk₀_val, hk, coe_translateByClassReps, coe_translateByClassReps]
     simp [hγ₀_val]
-  have hk₀_mem : (k₀ : S.GFin) ∈ besselS := by
-    simpa [hk₀] using translateByClassReps_mem_besselS hγ₀ c c'
   refine ⟨ζ, hζ, h_int, ⟨γ₀, hγ₀, (mul_inv_cancel_left _ γ).symm⟩, S.reduction k₀,
-    ⟨k₀, hk₀_mem, rfl⟩, fun i w ↦ ?_⟩
+    ⟨k₀, show (k₀ : S.GFin) ∈ besselS by
+      simpa [hk₀] using translateByClassReps_mem_besselS hγ₀ c c', rfl⟩, fun i w ↦ ?_⟩
   calc (S.reduction k i w).val = (S.reduction z i w).val * (S.reduction k₀ i w).val := by
         rw [← Units.val_mul, ← Pi.mul_apply, ← Pi.mul_apply, ← map_mul, mul_inv_cancel_left]
     _ = New.reduceAt (w : FinPlace E) ⟨ζ, h_int⟩ • (S.reduction k₀ i w).val := by

@@ -721,6 +721,12 @@ Then (a) the integrals `∫ φ γ y • besselKernel side γ y dy`, `γ ∈ X`, 
 integrand is integrable; (c) `∑_γ ∫ φ ‖kernel - cut kernel‖` is at most `ν b ^ (-k³ f) / 2`. Here
 `ν = S.unipotentCovolume`, `b` is the size parameter of `S`, `k + 1` is the size of the middle block
 of the basis (`k = 𝔰.k`) and `f` is the number of infinite places. -/
+private lemma measurable_enorm_sub {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
+    [MeasurableSpace E] [MeasurableSub₂ E] [BorelSpace E] [SecondCountableTopology E]
+    {f g : α → E} (hf : Measurable f) (hg : Measurable g) :
+    Measurable fun p ↦ ‖f p - g p‖ₑ :=
+  (hf.sub hg).eNorm
+
 lemma hasSum_amplitudeSum_of_cutoff (hT : S.IsStable T) (c : S.Classes) (s : S.ResidueGL)
     (c' : S.Classes) (φ : S.G E → (InfinitePlace E → 𝔰.G₁) → ℝ≥0∞)
     (h_sum : ∀ γ ∈ T ∩ S.termsOver c s c', ∀ y : InfinitePlace E → 𝔰.G₁,
@@ -805,7 +811,7 @@ lemma hasSum_amplitudeSum_of_cutoff (hT : S.IsStable T) (c : S.Classes) (s : S.R
   refine ⟨by simpa only [block_eq] using hasSum φ_cutoff,
     ae_count_iff.1 (integrable φ_cutoff).prod_right_ae, ?_⟩
   have diff_meas : Measurable fun p ↦ ‖kernel side p - kernel .cut p‖ₑ :=
-    ((kernel_meas side).sub (kernel_meas .cut)).eNorm
+    measurable_enorm_sub (kernel_meas side) (kernel_meas .cut)
   calc
     _ = ∫⁻ p, φ p.1 p.2 * ‖kernel side p - kernel .cut p‖ₑ ∂ρ :=
       ((lintegral_prod _ (φ_cutoff.1.mul diff_meas).aemeasurable).trans (lintegral_count _)).symm

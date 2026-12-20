@@ -467,6 +467,12 @@ section
 
 omit [NeZero N]
 
+private lemma conj_conj_inv_eq {M : Type*} [Monoid M] {A B X : M} (hAB : A * B = 1) :
+    A * (B * X * A) * B = X := by
+  calc A * (B * X * A) * B
+      = A * B * X * (A * B) := by simp only [mul_assoc]
+    _ = X := by rw [hAB, one_mul, mul_one]
+
 /-- Conjugate `Y` by `h⁻¹` through `T.embedding (s - d)`, raise the entries to the power `P ^ d`,
 and conjugate by `h` through `T.embedding s`. Modulo `p` this is the entrywise `P ^ d`-th power of
 `Y`, as `T.embedding (s - d)` to the power `P ^ d` is `T.embedding s` modulo `p`. -/
@@ -496,10 +502,8 @@ lemma p_dvd_letterConj_pow_sub {Y : Matrix (Fin k) (Fin k) O} {b c : Fin k} :
   have h_pow (Z : Matrix (Fin k) (Fin k) O) : (Z.map (· ^ T.P ^ d)).map π = Z.map f :=
     Matrix.ext fun i j ↦ (hf (Z i j)).symm
   have h_cancel : (T.letterConj h s ((T.letterConj h⁻¹ (s - d) Y).map (· ^ T.P ^ d))).map π =
-      (Y.map (· ^ T.P ^ d)).map π :=
-    calc _ = A * (B * Y.map f * A) * B := by rw [h_outer, h_pow, h_inner]
-      _ = A * B * Y.map f * (A * B) := by simp only [mul_assoc]
-      _ = (Y.map (· ^ T.P ^ d)).map π := by rw [hAB, one_mul, mul_one, h_pow]
+      (Y.map (· ^ T.P ^ d)).map π := by
+    rw [h_outer, h_pow, h_inner, conj_conj_inv_eq hAB, h_pow]
   rw [← eq_zero_iff_dvd, map_sub, sub_eq_zero]
   exact congrFun₂ h_cancel b c
 

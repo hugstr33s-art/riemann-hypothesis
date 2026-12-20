@@ -271,10 +271,10 @@ theorem exists_derivative_kernels
       convolve_formalDegree_mul_dsCoeffInFrame_self h_gap]
   · obtain ⟨x, -, x_le, x_eq : smearCoeff (bump w) = (x : USign ε → ℂ)⟩ :=
       exists_mem_filtration_smear_word (p := p) h_gap hL hβ w
-    have norm_sq : ‖x‖ ^ 2 = (∫ g : 𝔰.G₁, ‖X w g‖ ^ 2) / l.formalDegree := by
+    rw [← show ‖x‖ ^ 2 = (∫ g : 𝔰.G₁, ‖X w g‖ ^ 2) / l.formalDegree by
       rw [h_gap.norm_sq_eq_formalDegree_mul_integral, ← integral_comp_frameEquiv (J := 𝔰.J₁)]
-      simp [X, x_eq, field, mul_pow, integral_const_mul]
-    grw [← norm_sq, x_le, pow_mul']
+      simp [X, x_eq, field, mul_pow, integral_const_mul]]
+    grw [x_le, pow_mul']
   · rw [X_nil] at F_conv
     exact hasDerivAt_convolve_word_kernel idem_int bump (fun _ _ _ ↦ rfl) bump_int X_eq hF F_conv w
       hZ

@@ -100,9 +100,9 @@ theorem New.sum_entireL_orders_eq_twisted_of_primeRemainder_le
   have exp_bound : ∀ᶠ v : ℝ in atTop, primeRemainder d q v.exp ≤ A * Real.exp ((β - 1) * v) :=
     eventually_comp_exp_le_of_eventually_le_rpow hbound
   have hzero : r ρ = 0 := polar.landau hβ nonneg exp_bound hρ
-  have h₀ : ρ ≠ 0 := ne_zero_of_re_pos (hβ.trans_lt hρ)
   have eq : (untwisted ρ : ℂ) = twisted ρ := by
-    simpa [r, sub_eq_zero, h₀, sub_ne_zero.2 hρ₁.symm, NeZero.ne] using hzero
+    simpa [r, sub_eq_zero, ne_zero_of_re_pos (hβ.trans_lt hρ),
+      sub_ne_zero.2 hρ₁.symm, NeZero.ne] using hzero
   exact_mod_cast eq
 
 /-- **One-sided criterion.** Let `q₀` be a positive multiple of `8`, let `d₀ ≡ 7` mod `8` be prime

@@ -160,11 +160,10 @@ lemma exists_isDepthStep (hn : n ≠ 0) :
     k.associated_smul_E (toGp g.val)
   have h_dvd : k.zTau ∣ ω - 1 := zTau_dvd_sub_one_of_mul_eq_smul_E hω
   have h_assoc := associated_pow_natAbs_sub_one ω n
-  obtain ⟨X, hX⟩ : k.zTau ∣ φ ^ a • ((ω ^ n).val - 1) := by
-    have h_dvd_zpow : k.zTau ∣ (ω ^ n).val - 1 :=
-      (h_dvd.trans (sub_one_dvd_pow_sub_one ω.val n.natAbs)).trans h_assoc.dvd
-    exact (k.zTau_dvd_phi_pow_smul a).trans
-      (_root_.map_dvd (toRingHom (FrobGroup Γ) Ainf (φ ^ a)) h_dvd_zpow)
+  obtain ⟨X, hX⟩ : k.zTau ∣ φ ^ a • ((ω ^ n).val - 1) :=
+    (k.zTau_dvd_phi_pow_smul a).trans
+      (_root_.map_dvd (toRingHom (FrobGroup Γ) Ainf (φ ^ a))
+        ((h_dvd.trans (sub_one_dvd_pow_sub_one ω.val n.natAbs)).trans h_assoc.dvd))
   have hX_dvd : thetaPhiInv a X ∣ p ^ cost a n :=
     thetaPhiInv_dvd_pow_cost a hn hz hω h_dvd h_assoc hX
   obtain ⟨υ, hυ⟩ : ∃ υ : Ainf, (p : OC) ^ cost a n = thetaPhiInv a X * theta υ :=

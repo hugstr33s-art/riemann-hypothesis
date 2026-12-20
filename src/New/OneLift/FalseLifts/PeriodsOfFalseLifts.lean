@@ -443,6 +443,11 @@ equivariantly for the real points of `U(I_l)` acting by `conjWeylRep`, the repre
 given weight. Then the invariant inner product `gramForm` of `C (ϑ h)` with `Ξ ((h₁, h) x)`, the
 block point being `U.block ε (h₁, h)`, is left invariant under the rational points. Its class sum
 `stdClassSum` is zero at every level `K` that fixes it. -/
+private lemma monoidHom_pair_mul_right {A B C : Type*} [Monoid A] [Monoid B] [Monoid C]
+    (f : A × B →* C) (a : A) (b₁ b₂ : B) :
+    f (a, b₁ * b₂) = f (1, b₁) * f (a, b₂) := by
+  rw [← map_mul f, Prod.mk_mul_mk, one_mul]
+
 theorem stdClassSum_gramForm_eq_zero (hO_fits : O.FitsParams l₀)
     (h_twist : ∀ i : O.TwistIndex, O.tamePart (O.twistPlace i) ≠ 1)
     {w : FinPlace E} {Ξ : O.FormV} (h_ann : O.IsAnnihilatedAt w Ξ)
@@ -474,8 +479,8 @@ theorem stdClassSum_gramForm_eq_zero (hO_fits : O.FitsParams l₀)
   have hF_cont (j : WeylIndex l κ) : Continuous (F j) :=
     .mul (by fun_prop) ((hy j).continuous.comp (by fun_prop))
   have hF_rat (j : WeylIndex l κ) : (stdSpace E l).Γ.FixesLeft (F j) := fun δ hδ h₂ ↦ by
-    have h_diag : diag ((1, h₁), δ * h₂) = diag (1, δ) * diag ((1, h₁), h₂) := by
-      rw [← map_mul diag, mk_mul_mk 1, one_mul]
+    have h_diag : diag ((1, h₁), δ * h₂) = diag (1, δ) * diag ((1, h₁), h₂) :=
+      monoidHom_pair_mul_right diag (1, h₁) δ h₂
     refine congrArg₂ (conj · * ·)
       ((pairThetaKer O.W (stdSpace E l) O.charW (b j)).swap.theta_rat_mul δ hδ h₂) ?_
     rw [h_diag, mul_assoc, (hy j).rat_mul (diag (1, δ)) (by simpa [diag])]

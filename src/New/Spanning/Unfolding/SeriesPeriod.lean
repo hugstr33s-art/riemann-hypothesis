@@ -632,6 +632,12 @@ lemma sourceFormCoords_apply
       h.weylBesselEquiv ((ψ : AlgForm (E := E) 𝔰.κ kw 0).val c.out) i :=
   rfl
 
+private lemma measurable_mul_subtype_mul_const {G : Type*} [TopologicalSpace G]
+    [Group G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
+    {K : Subgroup G} {f : K → ℂ} {g : G → ℂ} (hf : Continuous f) (hg : Continuous g) (a : G) :
+    Measurable fun r : K ↦ f r * g (r.val * a) :=
+  (hf.mul (hg.comp (continuous_subtypeVal.mul continuous_const))).measurable
+
 /-- **The Poincaré series represents a Bessel period.** Suppose `V` with the grading `Y` fits the
 admissible filling data `S`: the type, the indexing and the lattice of `V` agree with those of `S`,
 up to the central element `η` of `H(𝔸_fin)`. Let `ȷ Y.genericConst = -(M ϖ)⁻¹`, with
@@ -684,7 +690,7 @@ theorem exists_integral_poincareSeries_eq_period [S.IsAdmissible]
     simp [Grading.besselProdEquiv, mul_assoc]
   obtain ⟨-, h_period⟩ :=
     h_classes (F := F)
-      (hW_cont.mul (hy_cont.comp (continuous_subtypeVal.mul continuous_const))).measurable
+      (measurable_mul_subtype_mul_const hW_cont hy_cont (g₀, 1))
       hF_rat hF_level (hW.integrable_mul hy.toIsAutomorphic (g₀, 1))
   calc _ = (volJ : ℂ) * ∑ c, ∫ x, (S.classCutoff c (h.realHomeomorph x)).toReal •
           (∫ s : Y.besselReal, conj (typeKernel l ε (g₀⁻¹ * s.val⁻¹ * x)) *

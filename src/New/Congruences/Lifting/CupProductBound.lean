@@ -239,6 +239,10 @@ private lemma Pairing.modCup_mem_Z2 [TopologicalSpace Γ] [IsTopologicalGroup Γ
 the lattices Y and Y' of the sides `S` and `S'`. If on `k.subgroup` their cup product under `P` is
 the coboundary of a function `κ` that vanishes near `1`, then `P.IsCupCoboundary a a'`: on all of
 `Γ` the image of the cup product in ℚ̄_p^× is the coboundary of a continuous cochain. -/
+private lemma eq_zero_of_nsmul_coprime_pow {M : Type*} [AddCommGroup M] {a b n : ℕ} {x : M}
+    (hcop : a.Coprime b) (ha : a • x = 0) (hb : b ^ n • x = 0) : x = 0 :=
+  (nsmul_eq_zero_iff_of_coprime (hcop.pow_right n)).1 ⟨ha, hb⟩
+
 lemma Pairing.isCupCoboundary_of_eq_coboundary [TopologicalSpace Γ]
     (hj : IsOpenEmbedding Γ.overGp.toGp) (a : crysCocycles S.ρ) (a' : crysCocycles S'.ρ)
     (κ : k.subgroup → QuotSpan ((p : ℤ_[p]) ^ P.exponent))
@@ -286,7 +290,7 @@ lemma Pairing.isCupCoboundary_of_eq_coboundary [TopologicalSpace Γ]
       exact Subtype.ext (funext fun q ↦ nsmul_zmodPowToUnits (P.modCup a a' q))
     exact congrArg (Quotient.mk _) h_kill
   have h_zero : cls = 0 :=
-    (nsmul_eq_zero_iff_of_coprime (k.index_coprime.pow_right _)).1 ⟨h_index, h_pow⟩
+    eq_zero_of_nsmul_coprime_pow k.index_coprime h_index h_pow
   exact Submodule.mem_comap.1 ((Submodule.Quotient.mk_eq_zero _).1 h_zero)
 
 /-- `smul_comm` oriented for `simp`: an element of `FrobGroup Γ` moves inside any commuting

@@ -181,10 +181,9 @@ theorem New.Parameters.exists_isJetConjugation {P : Parameters} {s : ℕ} {n : T
     eq_zero_of_jetSeries_eq_zero f.property (fun h ↦ by simpa [h, bigOmega_pos.ne'] using ht.symm)
       ((renameEquiv ..).map_eq_zero_iff.1 hf)
   have hL (x : n → 𝔸f (E P s)) : L (V.ϱ (finVec x) F) = V.ϱ (finVec (B σ • x)) F' := by
-    have h_jet : conjJet (V.ϱ (finVec x) F) =
-        renamedJet ⟨_, rho_finVec_mem_finitePart (B σ • x) hF'⟩ := by
-      simpa [conjJet, renamedJet, IsJetConjugate] using hJ x
-    simp [L, h_jet, leftInverse_apply_of_inj h_inj]
+    simp [L, show conjJet (V.ϱ (finVec x) F) =
+        renamedJet ⟨_, rho_finVec_mem_finitePart (B σ • x) hF'⟩ by
+      simpa [conjJet, renamedJet, IsJetConjugate] using hJ x, leftInverse_apply_of_inj h_inj]
   -- The law for `selfDualAddChar` comes from the generator in rank one.
   obtain ⟨F₁, hF₁, hθ, -, hσ₁⟩ := hB (stdSpace _ Unit)
   obtain ⟨_, _, hF₁', -, hJ₁⟩ := hσ₁ σ

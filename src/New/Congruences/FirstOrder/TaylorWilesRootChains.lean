@@ -339,12 +339,6 @@ lemma exists_taylorWilesPlaces_hasRootChain {P : Parameters} {D : Data P} {ℓ :
   -- The polynomials of `x₀` are those of the twist of `R` times the chain, as the traces of all
   -- powers agree.
   have hx₀ (g : AbsGal D) : χ x₀ g = twisted g * chain g := h_trace.charpoly_eq_mul g
-  have h_good (j : J) : Q.place j ∉ badPlaces D ℓ := by
-    obtain ⟨h_notMem, -⟩ := hQ j
-    exact h_notMem
-  have h_offLevel (j : J) : B.IsOffLevel (ℓ := ℓ) ![] (Q.place j) := by
-    obtain ⟨-, h_off, -⟩ := hQ j
-    exact h_off
   -- So the condition in `W` applies with `S` the polynomial of the twist.
   have h_shape (j : J) (x : Near) :
       ∃ e : EllAdicIntegers[X], HasShape x.val (Q.frobData j) e ∧ e.eval 1 = 1 := by
@@ -355,7 +349,7 @@ lemma exists_taylorWilesPlaces_hasRootChain {P : Parameters} {D : Data P} {ℓ :
     exact h_congr _ k
   choose e h_string he using h_shape
   let : Fintype Near := Fintype.ofFinite Near
-  refine ⟨Q, h_triangle, h_good, h_offLevel, fun j ↦ ∏ x : Near, e j x,
+  refine ⟨Q, h_triangle, fun j ↦ (hQ j).1, fun j ↦ (hQ j).2.1, fun j ↦ ∏ x : Near, e j x,
     by simp [eval_prod, he], fun j x h_congr h_weak ↦ ?_⟩
   obtain ⟨S, hS, h_dvd⟩ := h_string j ⟨x, h_congr, h_weak⟩
   exact ⟨S, hS, h_dvd.trans (Polynomial.map_dvd _ (Finset.dvd_prod_of_mem _ (Finset.mem_univ _)))⟩

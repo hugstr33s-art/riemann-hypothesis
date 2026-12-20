@@ -272,15 +272,12 @@ lemma New.Data.CriticalPair.exists_norm_map_inner_trivialLift_eq_mul (σ : Gal(�
         t' ^ p.rowLengthSum * (c' * Y.descentPair.charV.val u') * multiplierRatio σ' (toPair h) *
           Y.trivialLift h fun τ ↦ i ((placePerm D.towerExp σ).symm τ) :=
     (hσ' _).symm.trans (h_law' hν_weight Y.unramified rfl H.1 h_perm hν' h i)
-  -- The factors `multiplierRatio` for `σ` and `σ'` cancel in the inner product.
-  have h_cancel (h : Gf D.E n) :
-      multiplierRatio σ (toPair h) * star (multiplierRatio σ' (toPair h)) = 1 := by
-    simpa [hσ', multiplierRatio, div_mul_div_comm, div_eq_one_iff_eq, finMultiplier_ne_zero] using
-      map_finMultiplier_mul_conj σ (toPair h)
   have h_inner : σ (inner ℂ A A) = star (t' ^ p.rowLengthSum * (c' * Y.descentPair.charV.val u')) *
       (t ^ p.rowLengthSum * (c * Y.descentPair.charV.val u)) * inner ℂ Y.trivialLift
         Y.trivialLift :=
-    LevelPlaces.map_inner_self_eq σ A h_map h_map' h_cancel
+    LevelPlaces.map_inner_self_eq σ A h_map h_map' fun h ↦ by
+      simpa [hσ', multiplierRatio, div_mul_div_comm, div_eq_one_iff_eq, finMultiplier_ne_zero] using
+        map_finMultiplier_mul_conj σ (toPair h)
   refine ⟨Y, rfl, fun τ ↦ by simp [Y, X], ?_⟩
   simp only [h_inner, norm_mul, norm_star, norm_pow, ht, ht', Circle.norm_coe]
   ring

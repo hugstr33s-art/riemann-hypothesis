@@ -915,6 +915,12 @@ lemma eventually_bump_frameProjection_ne_zero :
 
 variable [WeilData E]
 
+omit [Field E] [CMType E] hW [WeilData E] in
+private lemma ediv_two_sub_eq_of_eq_two_mul {α : Type*} {c j : ℕ} (μ : α → ℕ)
+    (h : c = 2 * j) : (fun w ↦ (c : ℤ) / 2 - μ w) = fun w ↦ (j : ℤ) - μ w := by
+  funext w
+  rw [h, Nat.cast_mul, Nat.cast_ofNat, Int.mul_ediv_cancel_left _ two_ne_zero]
+
 /-- Let `γ`, `k`, `σ` be smooth Witt data near `x₀ = fromRows 1 0` (`IsWittBump`): for frames `y`
 where the bump function `σ` is nonzero, `y` lies in the span of `k y * x₀` with `k y` unitary, and
 `γ` inverts the Gram matrix of `y`; `frameProjection γ x` is the projection of `x₀` to the span of
@@ -992,9 +998,8 @@ lemma isPeriodIdentity (D : X.Splitting W₁ b) [IsBaseAdapted D] {t : a → ℤ
     simp only [← Matrix.mul_assoc, ← Units.val_mul, ← Subgroup.coe_mul, inv_mul_cancel,
       Subgroup.coe_one, Units.val_one, Matrix.one_mul, Pi.inv_apply, mul_inv_cancel, x₀,
       fromRows_mul, Matrix.zero_mul]
-  have weight_eq : (fun w ↦ (Fintype.card n : ℤ) / 2 - μ w) = fun w ↦ (j : ℤ) - μ w := by
-    funext w
-    rw [hj, Nat.cast_mul, Nat.cast_ofNat, Int.mul_ediv_cancel_left _ two_ne_zero]
+  have weight_eq : (fun w ↦ (Fintype.card n : ℤ) / 2 - μ w) = fun w ↦ (j : ℤ) - μ w :=
+    ediv_two_sub_eq_of_eq_two_mul μ hj
   rw [hΦ, hΛ, re_A, exchangeSection_frameProjection_mul k hW.inv_gram j μ κ v v₁ x₁ C γ_inv,
     weight_eq, realPairWeil_exchangeSection j μ κ v v₁ cancel moved_frame]
   simp only [map_smul, smul_eq_mul, integral_const_mul, thetaOnRealData_boxProd_eq_mul]

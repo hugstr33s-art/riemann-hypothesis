@@ -579,12 +579,12 @@ lemma isAdmissibleCombination_schrodingerOp_of_reduction {d : Ô E}
     rw [h_mean]
     exact (IsAdmissibleCombination.of_mean w (card_residueRing_pi_dvd 𝔪 hg)).of_eq_isOfFinOrder_smul
       fun b _ ↦ ⟨𝔪.primAddChar (-a ⬝ᵥ b), h_root _, y b, hy b, rfl⟩
-  have h_sum : V.schrodingerOp 𝔪.places (𝔪.liftFn Ψ) u = ∑ a : n → 𝔪.ResidueRing, Ψ a • δ a := by
-    conv_lhs => rw [pi_eq_sum_univ' Ψ]
-    simp only [map_sum, map_smul, sum_apply, smul_apply, δ]
   have h_comb : IsAdmissibleCombination δ (Finset.univ : Finset (n → 𝔪.ResidueRing)) q 1 p B
       (V.schrodingerOp 𝔪.places (𝔪.liftFn Ψ) u) := by
-    simpa only [h_sum] using .of_sum
+    simpa only [show V.schrodingerOp 𝔪.places (𝔪.liftFn Ψ) u =
+        ∑ a : n → 𝔪.ResidueRing, Ψ a • δ a by
+      conv_lhs => rw [pi_eq_sum_univ' Ψ]
+      simp only [map_sum, map_smul, sum_apply, smul_apply, δ]] using .of_sum
       (fun a _ ↦ by rw [Nat.cast_one, one_mul]; exact hΨ_int a) hΨ_size
   exact h_comb.bind _ 1 (fun a _ ↦ h_point a) (by simp only [one_mul, dvd_refl])
     (fun _ ↦ by simp only [abs_one, mul_one, le_rfl])

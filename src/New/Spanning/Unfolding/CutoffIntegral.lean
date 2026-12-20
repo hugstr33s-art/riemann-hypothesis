@@ -227,13 +227,12 @@ lemma besselU_mul_apply_eq_add {𝔰 : Shape} (x u : (𝔰.middleGram (1 : ℂ))
   obtain ⟨c, rfl⟩ := hj_star
   -- In the column e*_c use U' · (J U'ᴴ J) = 1.
   let J : Matrix 𝔰.BesselIndex 𝔰.BesselIndex ℂ := (𝔰.middleGram (1 : ℂ)).splitGram
-  have h_inv : U' * (J * U'ᴴ * J) = 1 := by
-    rw [← U.coe_inv IsHermitianInvolution.mul_self u.val]
-    exact u.val.val.mul_inv
   have h_unitary : ∑ d, U' k (inl d) * starRingEnd ℂ (U' (inl c) (eStar d)) + U' k (eStar c) =
       if k = eStar c then 1 else 0 := by
     simpa [Matrix.one_apply, J, Shape.Form.splitGram, h_row (inl c), Matrix.mul_apply] using
-      congrFun₂ h_inv k (eStar c)
+      congrFun₂ (by
+        rw [← U.coe_inv IsHermitianInvolution.mul_self u.val]
+        exact u.val.val.mul_inv : U' * (J * U'ᴴ * J) = 1) k (eStar c)
   have h_col (d : Fin 𝔰.ϱ) : U' k (inl d) = if k = inl d then 1 else 0 :=
     h_row k _ hk_row (by simp)
   rcases k with d | i | d

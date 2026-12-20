@@ -156,12 +156,11 @@ lemma lintegral_cutoff_mul_le_of_average {G Γ Y : Type*} [Group G] [MeasurableS
   let : HasOrbitCutoff (Measure.count : Measure Λ) G := hp.hasOrbitCutoff
   let : IsFiniteMeasure (m.restrict B) := isFiniteMeasure_restrict.mpr h_finite
   have hm : m.restrict B ≠ 0 := mt Measure.restrict_eq_zero.mp h_pos
-  have hmean (u : G) : (∫⁻ x, F (u * t x) ∂m.restrict B) ≤ C * m.restrict B Set.univ := by
-    rw [Measure.restrict_apply_univ, mul_comm C]
-    exact h_bound u
   have h_average := Λ.lintegral_cutoffMeasure_le_of_mul_right_average hm
     (ν := ν) t_meas (.of_forall fun x ↦ measurePreserving_mul_right ν (t x))
-    F_meas hF (.of_forall hmean)
+    F_meas hF (.of_forall fun u ↦ by
+      rw [Measure.restrict_apply_univ, mul_comm C]
+      exact h_bound u)
   have h_mass : Λ.cutoffMeasure ν Set.univ = ∫⁻ u, p u ∂ν := by
     simpa using hp.lintegral_cutoffMeasure (μ := ν) (F := fun _ ↦ 1)
       measurable_const (fun _ _ ↦ rfl)

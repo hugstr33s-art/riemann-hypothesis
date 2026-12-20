@@ -472,6 +472,10 @@ lemma firstEntry_conj_diagGL {t : Fin N → Fˣ} {h d : GL (Fin N) F} (hd : d = 
 
 variable [Finite F]
 
+private lemma mk_one_eq_iff_out_mem {G : Type*} [Group G] {H : Subgroup G}
+    (η : G ⧸ H) : (↑(1 : G) : G ⧸ H) = η ↔ η.out ∈ H := by
+  conv_lhs => rw [← η.out_eq', QuotientGroup.eq, inv_one, one_mul]
+
 /-- Let `F` be a finite field, and let `firstEntry` be the character `g ↦ g 0 0` of the stabiliser
 in `GL_N(F)` of the line of the first basis vector. Its transfer to `GL_N(F)` takes the value `x` at
 the diagonal matrix `diag (x, 1, …, 1)`. -/
@@ -488,8 +492,7 @@ lemma transfer_firstEntry_diagGL (x : Fˣ) :
   have g_pow (f : ℕ) : g ^ f = diagGL (Pi.mulSingle 0 (x ^ f)) := by simp [hg, Pi.mulSingle_pow]
   have g_mem : g ∈ H := mem_residueLineStabilizer.2 fun i hi ↦ by simp [g, hi]
   let η₀ : GL (Fin N) F ⧸ H := ↑(1 : GL (Fin N) F)
-  have eq_iff (η : GL (Fin N) F ⧸ H) : η₀ = η ↔ η.out ∈ H := by
-    conv_lhs => rw [← η.out_eq', QuotientGroup.eq, inv_one, one_mul]
+  have eq_iff (η : GL (Fin N) F ⧸ H) : η₀ = η ↔ η.out ∈ H := mk_one_eq_iff_out_mem η
   have fixed (k : GL (Fin N) F) (hk : k ∈ H) : k • η₀ = η₀ := by
     simpa [η₀, QuotientGroup.eq] using hk
   rw [MonoidHom.transfer_eq_prod_quotient_orbitRel_zpowers_quot,

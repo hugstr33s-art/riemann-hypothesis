@@ -311,12 +311,6 @@ lemma exists_isIntegralMeasure_norm_sq_detPeriod (p : D.CriticalPair) :
     ℂ :=
     D.chosenGroupOrder / Nat.card (classAut stdRatPoints (stdLevel _ (Fin 2)) x.1.out) *
       (N * θ (g x))
-  have h_coeff : ∀ x, coeff x ∈ Seesaw.integralAway ϑ.normQ := by
-    refine fun x ↦ mul_mem ?_ (mul_detKernel_mem_integralAway (weight .one) ker_int (g x))
-    -- Minkowski's lemma: `chosenGroupOrder` over the order of the group is an integer.
-    exact Seesaw.div_mem_integralAway
-      ((D.card_classAut_dvd_chosenGroupOrder (by simpa using D.nat_le_of_hasLogBound) le_rfl
-        x.1.out).mul_right (_ ^ 0))
   have h_twist (μ : AutChar D.E) (x : Gf D.E (Fin 2)) :
       detKernel (Fin 2) (p.character * μ * upsilonU1 ^ 1) c (D.twistModulus ϑ 2) (Pi.single 1 1) x =
         μ.val (detFin 1 x) * θ x := by
@@ -335,7 +329,11 @@ lemma exists_isIntegralMeasure_norm_sq_detPeriod (p : D.CriticalPair) :
     subst hQ
     simp_rw [← h_twist]
     exact detPeriod_eq_stdClassSum_sum (p.tamePart_mul_tamePart_apply_eq_one_of_notMem _)
-  refine .norm_sq _ ⟨_, inferInstance, fun x ↦ detFin 1 (g x), coeff, h_coeff, fun ϑ' hQ ↦ ?_⟩
+  refine .norm_sq _ ⟨_, inferInstance, fun x ↦ detFin 1 (g x), coeff, fun x ↦ mul_mem
+    (Seesaw.div_mem_integralAway
+      ((D.card_classAut_dvd_chosenGroupOrder (by simpa using D.nat_le_of_hasLogBound) le_rfl
+        x.1.out).mul_right (_ ^ 0)))
+    (mul_detKernel_mem_integralAway (weight .one) ker_int (g x)), fun ϑ' hQ ↦ ?_⟩
   simp [↓h_period ϑ' hQ, coeff, g, c, classSum, mul_sum, Fintype.sum_prod_type, Rat.smul_def,
     division_def, ↓finsum_eq_sum_of_fintype]
   ac_rfl

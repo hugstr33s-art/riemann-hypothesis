@@ -397,6 +397,10 @@ lemma Gauge.measurable_cutSquare {k : T.G → T.G → ℂ} {d : T.G} (hK : F.IsP
   unfold cutSquare closeMass
   fun_prop
 
+private lemma inv_mul_mul_inv_eq {G : Type*} [Group G] (t n n₀ : G) :
+    (t * n * (t * n₀)⁻¹)⁻¹ = t * n₀ * (t * n)⁻¹ := by
+  group
+
 /-- Let `g` be near at `a + 1`. Let `n₀` lie in the Heisenberg group `floorUnipotent a` and `ν₀` in
 `unipotentBelow a`, and let `g⁻¹ ν₀ n₀ y` lie in the position ball `Γ.positionsOfSize`. Then there
 are `t` in `partialUnitriangularGroup (a + 1) ⊓ floorGroup a` and `ν` in `unipotentBelow (a + 1)`
@@ -442,7 +446,7 @@ lemma Gauge.exists_center_of_isNear (a : Fin 𝔰.ϱ) {g y n₀ ν₀ : T.G}
     ⟨κ, hκ, by convert hy using 1; dsimp only [κ, δ]; group⟩
   have h_start : (t * ν * g)⁻¹ * (t * ν * (ν₀ * (n₀ * y))) ∈ Γ.positionsOfSize := by
     convert hy₀ using 1; group
-  have h_inv : (t * n * (t * n₀)⁻¹)⁻¹ = t * n₀ * (t * n)⁻¹ := by group
+  have h_inv : (t * n * (t * n₀)⁻¹)⁻¹ = t * n₀ * (t * n)⁻¹ := inv_mul_mul_inv_eq t n n₀
   rw [← h_inv]
   exact Γ.exists_lift_of_mem_closeBelow a h_box h_start h_move h_close
 

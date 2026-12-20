@@ -215,12 +215,10 @@ private lemma smul_schrodingerOpAt_directDatum_mem_standardData (x : D.Translati
     -- `hz` is the integrality condition up to the definition of `translations`, hence `using!`.
     finHeisenbergOp_mem_standardData (fun l w _ ↦ by simpa [δ', one_notMem] using! hz l w)
       (D.projOn_translateDatum_mem_standardData x j δ hS)
-  have h_std : (c : ℂ) • Θ.val ∈ Parameters.standardData (D.homX j) δ := by
-    rw [← hΘ]
-    exact (isAdmissibleCombination_schrodingerOp_of_reduction _ 𝔪 (B := 0) hN_mem hΨ id rfl
-      (d := algebraMap _ _ δ') (by simpa using eq_zero_iff_mem.2 hδ'_mem)).smul_mem (by simp)
-      h_translate
-  exact h_std
+  rw [← hΘ]
+  exact (isAdmissibleCombination_schrodingerOp_of_reduction _ 𝔪 (B := 0) hN_mem hΨ id rfl
+    (d := algebraMap _ _ δ') (by simpa using eq_zero_iff_mem.2 hδ'_mem)).smul_mem (by simp)
+    h_translate
 
 /-- Let `j < m`, and let `D.liftKernel ϑ j` be the theta kernel from `X_j` to `X_{j+1}` for the tame
 character `ϑ`. Take the Heisenberg translate `D.translateDatum x j` of the integral vacuum of

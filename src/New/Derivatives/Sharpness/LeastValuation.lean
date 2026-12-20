@@ -272,8 +272,6 @@ lemma prod_rescale_theta_mem [PrimeSevenModEight d] (C : CMLattice d) {n : ℕ} 
     calc ∑ c, η (δ c) ^ 2 = ∑ c, η (δ c ^ 2) := sum_congr rfl fun c _ ↦ (map_pow η _ 2).symm
       _ = η (∑ c, δ c ^ 2) := (map_sum η.toAddMonoidHom _ _).symm
       _ = 0 := by rw [hδ, map_zero]
-  have hneg : PowerSeries.constantCoeff (-g) = 0 := by
-    rw [RingHom.map_neg, hg, neg_zero]
   have hg' : constantCoeff g = 0 := hg
   have hresc (c : Fin n) : constantCoeff (g.rescale (η (δ c))) = 0 := by
     change PowerSeries.constantCoeff (g.rescale (η (δ c))) = 0
@@ -282,7 +280,8 @@ lemma prod_rescale_theta_mem [PrimeSevenModEight d] (C : CMLattice d) {n : ℕ} 
       ∏ c, expSubst (η (δ c) ^ 2 • g - g.rescale (η (δ c))) := calc
     _ = ∏ c, expSubst (-g.rescale (η (δ c))) := by
       refine prod_congr rfl fun c _ ↦ ?_
-      rw [taylorVia_theta_eq_expSubst, rescale_subst hneg, RingHom.map_neg]
+      rw [taylorVia_theta_eq_expSubst, rescale_subst (by rw [RingHom.map_neg, hg, neg_zero]),
+        RingHom.map_neg]
     _ = expSubst (∑ c, -g.rescale (η (δ c))) :=
       (expSubst_sum fun c ↦ by rw [RingHom.map_neg, hresc, neg_zero]).symm
     _ = expSubst (∑ c, (η (δ c) ^ 2 • g - g.rescale (η (δ c)))) := by

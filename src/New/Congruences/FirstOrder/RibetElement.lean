@@ -307,6 +307,13 @@ divisible coefficients have length at most `sel < ∞`. Then the determinants `d
 into `𝒥`, has on `𝓧` no monomial properly dividing `∏ X j`, and whose coefficient `d` of `∏ X j` at
 `π` satisfies `v(d) + 2 v(N) ≤ sel + 2 t' ram + r' loc + e_ℓ`, with the explicit bounds
 `loc = localDefectBound D ℓ` and `e_ℓ = denominatorError D ℓ`. -/
+private lemma card_insert_union_withConjInv_le [DecidableEq (AbsGal D)] {K : Type} [Fintype K]
+    (g₀ : AbsGal D) (s : Finset (AbsGal D)) (τ : K → AbsGal D) :
+    #(insert g₀ s ∪ Finset.image (withConjInv τ) Finset.univ) ≤ 2 * (Fintype.card K + (#s + 1)) := by
+  grw [Finset.card_union_le, Finset.card_insert_le, Finset.card_image_le, Finset.card_univ,
+    Fintype.card_prod, Fintype.card_bool]
+  omega
+
 lemma ribet_columns {ν : ℕ} {w : K → FinPlace D.E} {τ φ : K → AbsGal D}
     [PadicIso ℓ] {V : DescentPair D.E r n}
     {c : ∀ i : V.ChosenIndex, (ResField (V.chosenPlace i))[X]} {ϑ : D.Twist}
@@ -390,9 +397,8 @@ lemma ribet_columns {ν : ℕ} {w : K → FinPlace D.E} {τ φ : K → AbsGal D}
       (QuotSpan (ℓ ^ ν : ↑O))) (insert g₀ s) :=
     fun z hz h_zero ↦ hs O e z hz (h_zero g₀ (by simp)) fun g hg ↦ h_zero g (by simp [hg])
   let s' : Finset (AbsGal D) := insert g₀ s ∪ image (withConjInv τ) univ
-  have hs'_card : #s' ≤ 2 * (card K + (#s + 1)) := by
-    grw [card_union_le, card_insert_le, card_image_le, card_univ, card_prod, card_bool]
-    omega
+  have hs'_card : #s' ≤ 2 * (card K + (#s + 1)) :=
+    card_insert_union_withConjInv_le g₀ s τ
   -- the characters `χ e`, which `g₀` separates up to `ℓ ^ (halfGap h)`
   let χ (e : Fin V.rankDiff) : AbsGal D →* O := cyclotomicInv ℓ D.E O ^ e.val
   have h_sep (e : Fin V.rankDiff) : ∏ e' ∈ {e}ᶜ, (χ e g₀ - χ e' g₀) ∣ ℓ ^ (D.halfGap * h) := by

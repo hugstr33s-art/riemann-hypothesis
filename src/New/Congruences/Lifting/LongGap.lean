@@ -456,9 +456,8 @@ private lemma PairingSide.pointsOver_nonempty_of_approx {l A κ m : ℕ} {i : k.
   have hz_loc : z ∈ S.extensionLattice.kisinLoc :=
     sub_mem (nsmul_mem hξ_loc _) (frobEUnit_zpow_smul_mem_kisinLoc_iff.2 hx)
   have hz_over : S.projTrivial.wittMap z = p ^ (κ + m) • S.constantAt i c := by
-    have h_over : S.projTrivial.wittMap ξ = w + p ^ m • S.constantAt i c := by simp [hw]
-    simp [hz, h_over, hx_over, smul_comm (_ ^ A) (p ^ κ), pow_add, mul_smul, smul_add,
-      -nsmul_eq_mul]
+    simp [hz, show S.projTrivial.wittMap ξ = w + p ^ m • S.constantAt i c by simp [hw],
+      hx_over, smul_comm (_ ^ A) (p ^ κ), pow_add, mul_smul, smul_add, -nsmul_eq_mul]
   have hz_exp : z ∈ S.extensionLattice.withOrders i (shiftedStdOrders l f) :=
     sub_mem (nsmul_mem hξ_order _) (mem_withOrders_shiftedStdOrders_of_le hEx_exp hf)
   have hz_inv : z ∈ invariantsMod (S.extensionLattice.withOrders i

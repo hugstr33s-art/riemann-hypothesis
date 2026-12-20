@@ -571,6 +571,15 @@ matrices `Y` of the size of `e`, and `dT` is Lebesgue measure in the real coordi
 (`hermOfReal`). By the definition of `LeGramFiber` this means: if `K ≥ 0` is lower semicontinuous
 and `∫_{T(Y) ∈ S} K dY ≤ C vol(S)` for all open `S` inside some neighbourhood of `T₀`, then
 `∫ K dl ≤ C`. -/
+private lemma map_withDensity_map_eq_map_withDensity {α β γ : Type*}
+    [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
+    {μ : Measure α} {ρ₁ ρ₂ : α → ℝ≥0∞} {f : α → β} {g : β → γ} {h : α → γ}
+    (hg : Measurable g) (hf : Measurable f)
+    (hρ : ρ₁ =ᵐ[μ] ρ₂) (hpt : ∀ᵐ p ∂μ, g (f p) = h p) :
+    ((μ.withDensity ρ₂).map f).map g = (μ.withDensity ρ₁).map h := by
+  rw [Measure.map_map hg hf, ← withDensity_congr_ae hρ]
+  exact Measure.map_congr (withDensity_absolutelyContinuous μ ρ₁ hpt)
+
 theorem leGramFiber_gramSectionMeasure :
     LeGramFiber 𝔰.J₁ 𝔰.frameCols (gramSectionMeasure 𝔰) := by
   -- The tuples with `Z` in the open cell have the coordinates `tuple t (Z, s)`, with the density
@@ -624,9 +633,8 @@ theorem leGramFiber_gramSectionMeasure :
       Matrix.mul_assoc p.2.val.val, dualFrameOfGram_mul_eq_gramSection_mul hp]
   have h_law : (gramSectionMeasure 𝔰).map (fun g : 𝔰.G₁ ↦ g.val.val * 𝔰.frameCols) =
       (μ.withDensity (density t₀)).map (tuple t₀) := by
-    rw [gramSectionMeasure, Measure.map_map (by fun_prop) (by fun_prop),
-      ← withDensity_congr_ae h_density]
-    exact Measure.map_congr (withDensity_absolutelyContinuous μ (density t₀) h_point)
+    unfold gramSectionMeasure
+    exact map_withDensity_map_eq_map_withDensity (by fun_prop) (by fun_prop) h_density h_point
   rw [LeGramFiber, h_law]
   exact .of_coordinates (ψ := tuple) (w := density) (by fun_prop) (by fun_prop) (by fun_prop)
     Filter.univ_mem (fun t _ ↦ h_fibre t) h_cont h_le

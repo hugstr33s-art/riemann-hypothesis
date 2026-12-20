@@ -618,6 +618,10 @@ private lemma stdClassSum_kernelForm_inner_testPointForm_eq_zero
       simp only [Matrix.one_mul, Matrix.zero_mul, add_zero, zero_add]
       exact congrArg (fromRows _) h_col_i
 
+private lemma map_comp_intCast {α R S : Type*} [Ring R] [Ring S] (f : R →+* S) (c : α → ℤ) :
+    f ∘ (Int.cast ∘ c) = Int.cast ∘ c :=
+  funext fun i ↦ map_intCast f (c i)
+
 open MvPolynomial Ideal.Quotient Selmer Nat LevelPlaces in
 /-- Let `l` be a prime, `p` a main pair for `j` with point `z = p.z`, whose `2 z` indices form
 blocks of sizes `12`, `4`, `4`, `2 z - 20`, and `ϑ` a twist. Let `q` be flat on the last block. Take
@@ -656,7 +660,7 @@ theorem isTestForm_trivialLiftClassSum_pointForm {l : ℕ} [Fact l.Prime]
     dsimp only [F, testPointForm]
     refine pointForm_mem_integralForms v ?_
     -- the coefficients are rational integers, and the point fixes them
-    have h_cast : v.ιₚ ∘ (Int.cast ∘ c) = Int.cast ∘ c := funext fun i ↦ map_intCast v.ιₚ (c i)
+    have h_cast : v.ιₚ ∘ (Int.cast ∘ c) = Int.cast ∘ c := map_comp_intCast v.ιₚ c
     have h_col_fix :
         weylRep X.descentPair.columnCount X.descentPair.detExp
           (fun τ ↦ GeneralLinearGroup.map (adeleExtension (weightEmbedding v.ιₚ τ))

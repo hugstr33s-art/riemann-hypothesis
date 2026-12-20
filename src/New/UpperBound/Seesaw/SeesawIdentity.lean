@@ -118,6 +118,10 @@ identifies `Y_m` with the standard definite space on `D.InitIndex M`, the `n_m -
 image of `k` under `inclX` the value of `F` is the coefficient `t (ψ (diag (k, 1)))`. Then the
 integral of `F` times the conjugate of `x` over `[G_m]` is `C` times `⟨x, res ψ⟩`, where `res` is
 `restrictToFormY`. -/
+private lemma mul_card_cancel (C k c avg : ℂ) (hk : k ≠ 0) (hc : c ≠ 0) :
+    C * avg = C * k * c * (k⁻¹ * (c⁻¹ * avg)) := by
+  field_simp
+
 lemma exists_integral_eq_mul_inner_restrictToFormY (hM : D.m = M)
     (t : (WeylIndex (D.X M) D.columnCount → ℂ) →ₗ[ℂ] ℂ) :
     ∃ C : ℂ, ∀ (x : D.FormY M) {ψ : D.FormX M} {F : New.G D.E (D.signsY M) → ℂ}
@@ -170,9 +174,8 @@ lemma exists_integral_eq_mul_inner_restrictToFormY (hM : D.m = M)
     simp [restrictToY, c, avg]
   rw [hΓ, h_right]
   simp only [Pi.mul_apply, Pi.star_apply, h_left]
-  have hc : c ≠ 0 := by simp [c, Finset.prod_ne_zero_iff, zpow_ne_zero]
-  have h_card : (card (WeylIndex (D.Y D.m) D.columnsY) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 card_ne_zero
-  field_simp
+  exact mul_card_cancel C _ c avg (Nat.cast_ne_zero.2 card_ne_zero)
+    (by simp [c, Finset.prod_ne_zero_iff, zpow_ne_zero])
 
 end New.Data
 

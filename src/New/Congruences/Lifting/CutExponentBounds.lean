@@ -999,6 +999,11 @@ opposite far windows of signs `∓ε i` and width `V`, which start at `b` at the
 `T i`) and at `G` at the others, where `0 < G ≤ b`, `η ≥ 1` and `V + 4 η ≤ W`. If `b < K p ^ 2`,
 `2 G < K p` and `W ≤ K`, then the cup product of `S.cocycleMap c` and `p ^ H • S'.cocycleMap c'`
 is a coboundary for any `H ≥ 312 (5 K + ⌊log_p (2 (b + W))⌋) + 13`. -/
+private lemma thirteen_mul_kappa_le {K L H : ℕ}
+    (hH : 312 * (5 * K + L) + 13 ≤ H) :
+    13 * (12 * (2 * (3 * K + L) + 4 * K) + 1) ≤ H := by
+  omega
+
 lemma SidePairing.isScaledCupCoboundary_any_pattern {T : k.Letter → Prop} [DecidablePred T]
     {ε : k.Letter → ℤˣ} {η V W b G K : ℕ} (h : S.SidePairing S') (hη : 1 ≤ η) (hW : V + 4 * η ≤ W)
     (hU : ∀ i : k.Letter,
@@ -1045,7 +1050,7 @@ lemma SidePairing.isScaledCupCoboundary_any_pattern {T : k.Letter → Prop} [Dec
     ⟨0, h_nearest.hasSignBefore_or_isLongGap_of_two_sizes hk hβ_thick hβ_thin hs_le hs_thin_succ
       h_cut_thick h_cut_thin_succ hG_pos hbK hW hWK⟩
   -- Substituting X into 13κ gives the stated bound on H.
-  have h_exponent : 13 * κ ≤ H := by dsimp only [κ, X]; omega
+  have h_exponent : 13 * κ ≤ H := thirteen_mul_kappa_le hH
   exact h.isScaledCupCoboundary_of_cut_windows hη hW hU h_sizes
     h_shift h_killing h_cut_before h_gap h_exponent c c'
 

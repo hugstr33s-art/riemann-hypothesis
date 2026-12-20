@@ -196,6 +196,11 @@ lemma det_linearCombination_sub_one_eq_zero {r : Type} {t : ℕ} [NeZero t]
   refine det_eq_zero_of_column_eq_zero (blockEquiv (inr 0)) fun i ↦ ?_
   simp [Finsupp.linearCombination_apply, Finsupp.sum, Matrix.sum_apply, h_column]
 
+private lemma mem_submodule_one_sub_smul_add_smul {R M : Type*} [Ring R]
+    [AddCommGroup M] [Module R M] {N : Submodule R M} {k : R} {x y : M}
+    (hx : x ∈ N) (hy : y ∈ N) : (1 - k) • x + k • y ∈ N :=
+  add_mem (N.smul_mem _ hx) (N.smul_mem _ hy)
+
 /-- Single-matrix case of `exists_traceIdeal_multiplier_eq_sum_det`: for one tied matrix `M` and a
 lifting ring homomorphism `κS : MvPolynomial J O →+* S` compatible with `algebraMap`, there is an
 element `f : S` that multiplies the determinant of every combination `∑ ω g (u x g - 1)` into `𝒥`
@@ -242,7 +247,7 @@ private lemma exists_traceIdeal_multiplier_eq_det {r : Type} [Fintype r] [Decida
   have hη₁ (e : Fin t) : η e (k * q₀) = if e = 0 then μ₀ else 0 := by simp [η, hkξ, hq₀]
   -- Ribet's element for `(1 - k) • B₀ + k • M`, with `ρ₁ = k q₀`.
   have h_tied (j : ι) : ((1 - k) • B₀ + k • M) j ∈ N :=
-    add_mem (N.smul_mem _ (hB₀ j)) (N.smul_mem _ (hM j))
+    mem_submodule_one_sub_smul_add_smul (hB₀ j) (hM j)
   obtain ⟨f, hf_mem, hf_eq⟩ : ∃ f : S,
       (∀ w ∈ span Λ[G] (Set.range gen_sub_one),
         f.val * (fun x ↦ algebraMap Λ (MvPolynomial J L) (χ x w).det) ∈ 𝒥) ∧

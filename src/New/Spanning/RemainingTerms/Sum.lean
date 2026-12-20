@@ -780,10 +780,9 @@ private lemma tsum_enorm_amplitudeSum_termsOfLink_sq_le {E : Type} [Field E] [CM
     obtain ⟨h_disc : S.termDisc γ ≠ 0, h_link : link γ = Λ⟩ := mem_of_mem_nearRepresentativesOver hγ
     obtain ⟨h_disc' : S.termDisc γ' ≠ 0, h_link' : link γ' = Λ⟩ :=
       mem_of_mem_nearRepresentativesOver hγ'
-    have h_pair : S.IsNearPairOverAgreeingBlock c c' (γ, γ') :=
-      isNearPairOverAgreeingBlock_of_mem_nearRepresentativesOver hγ hγ'
-    have h_class : S.InSameLinkClass γ γ' := ⟨h_disc, h_disc', h_link.trans h_link'.symm⟩
-    exact ⟨h_pair, h_class, s, h_meet s hs, mem_termsOver_of_mem_nearRepresentativesOver hγ⟩
+    exact ⟨isNearPairOverAgreeingBlock_of_mem_nearRepresentativesOver hγ hγ',
+      ⟨h_disc, h_disc', h_link.trans h_link'.symm⟩,
+      s, h_meet s hs, mem_termsOver_of_mem_nearRepresentativesOver hγ⟩
   rw [← tsum_prod]
   apply tsum_le_of_pair_blocks size h_mem
   · rintro ⟨s, Λ⟩ ⟨s', Λ'⟩ q _ hq _ hq' _

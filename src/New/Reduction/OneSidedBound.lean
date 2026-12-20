@@ -192,9 +192,8 @@ theorem grh : DirichletLNonvanishingRightOfHalf := by
       ∃ A : ℝ, ∀ᶠ x : ℝ in atTop, primeRemainder d (18480 * q) x ≤ A * x ^ (β - 1) := by
     refine ⟨128 * (18480 * q).totient + 32, ?_⟩
     have hd₀_eq : d₀ = 18480 * q / 2 - 1 := by omega
-    have h_criterion_exponent : β - 1 = -1 / 2 + (β - 1 / 2) := by ring
     rw [hd₀_eq] at hd
-    rw [h_criterion_exponent]
+    rw [show β - 1 = -1 / 2 + (β - 1 / 2) by ring]
     exact eventually_primeRemainder_le_mul_rpow (dvd_mul_right 18480 q) hd (sub_pos.2 hβ)
   have h_induced_nonvanishing : (χ.changeLevel (dvd_mul_left q 18480)).LFunction ρ ≠ 0 :=
     LFunction_ne_zero_of_primeRemainder_le (by omega) (by omega) hd₀_cop hβ

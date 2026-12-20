@@ -204,9 +204,8 @@ lemma norm_conj_pow_sub_partner_le {e : ℕ} (he : e ∈ partnerExponents P.d p)
   have h_unit : IsUnit ((N : valRingCp p) ^ p ^ e) :=
     (isUnit_integer_iff_norm_eq_one.2 (hN.norm_natCast_eq_one ℂ_[p])).pow _
   have h_mul : piPrimeInt P.d ∣ (N : valRingCp p) ^ p ^ e * (a ^ p ^ e - b) := by
-    have h_split : (N : valRingCp p) ^ p ^ e * (a ^ p ^ e - b) =
-        (N * a) ^ p ^ e - N * b - (N ^ p ^ e - N) * b := by ring
-    rw [h_split]
+    rw [show (N : valRingCp p) ^ p ^ e * (a ^ p ^ e - b) =
+        (N * a) ^ p ^ e - N * b - (N ^ p ^ e - N) * b by ring]
     exact h_int.sub (h_fermat.mul_right b)
   exact (piPrimeInt_dvd_iff (x := a ^ p ^ e - b)).1 (h_unit.dvd_mul_left.1 h_mul)
 

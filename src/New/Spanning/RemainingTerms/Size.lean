@@ -362,12 +362,8 @@ theorem enorm_integral_besselKernel_le [S.IsAdmissible] {γ : S.G E} (h_near : S
   have φ_box (z : NumberField.InfinitePlace E → 𝔰.G₁)
       (hz : φ z • BesselSystem.pairKernel S.besselSystem .cut (S.ratToInf γ) z ≠ 0)
       (v : NumberField.InfinitePlace E) : z v ∈ frameBox S.frameBoxRadius := by
-    have hω_ne : ω z ≠ 0 := fun h_zero ↦ hz (by simp [φ, h_zero])
-    have h_kernel_ne : S.besselKernel .cut γ z ≠ 0 := by
-      rw [h_kernel]
-      exact right_ne_zero_of_smul hz
-    obtain ⟨h_cut, -⟩ := inCut_of_besselKernel_ne_zero h_kernel_ne v
-    exact ω_box z v hω_ne h_cut
+    exact ω_box z v (fun h_zero ↦ hz (by simp [φ, h_zero]))
+      (inCut_of_besselKernel_ne_zero (h_kernel .cut z ▸ right_ne_zero_of_smul hz) v).1
   obtain ⟨-, h_integral_le⟩ := BesselSystem.enorm_integral_pairKernel_cut_le S.besselSystem h_pos
     (mem_frameBox_of_mem_boxedPoints y₀_boxed) (mem_frameBox_of_mem_boxedPoints γy₀_boxed)
     h_radius φ_meas φ_le φ_inv φ_box

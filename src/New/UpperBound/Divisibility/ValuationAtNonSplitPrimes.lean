@@ -884,6 +884,10 @@ private lemma norm_mul_pow_div_pow_mul_rpow_le {c : ℂ} (hc : ‖ιₚ c‖ ≤
     simp [rpow_sub, NeZero.pos, norm_p_eq_inv, div_eq_mul_inv, mul_comm]
   grw [map_mul, norm_mul, hc, one_mul, hs, ← rpow_add (mod_cast hp.out.pos)]
 
+private lemma rpow_add_assoc_eq {p : ℝ} (a b c d : ℝ) :
+    p ^ (a + (b + c + d)) = p ^ ((a + b) + c + d) := by
+  congr 1; ring
+
 open scoped Classical in
 /-- Adding a fresh marked prime `l ∉ L`: if `t` has the three properties of
 `IsWeakChainDatum.exists_lift_eq_chain_scaledHeckeOperator` for `L`, then so has, for `l :: L`,
@@ -975,14 +979,11 @@ private lemma IsWeakChainDatum.exists_lift_eq_chain_scaledHeckeOperator_cons
       · have h_one : g l' = 1 := by simpa using hg l'
         simpa [hl, h_one] using ⟨i, hi, hu⟩
       · simpa [h_ne] using hg l'
-    have h_scalar (i : ℕ) :
-        ‖ιₚ (c i * s)‖ * p ^ β ≤ p ^ (D.transferExponent p - heckeScalingExponent l.val + β) :=
-      norm_mul_pow_div_pow_mul_rpow_le (hc hj i) (heckeScalingExponent l.val)
-        (D.transferExponent p) β
     simp only [List.map_cons, List.sum_cons, mul_apply_eq_comp, LinearMap.sum_apply,
       LinearMap.smul_apply, map_sum, map_smul]
     refine sum_mem fun i hi ↦ smul_mem_raises _ (h_coset i (mem_Iic.1 hi)) ?_
-    exact (h_scalar i).trans_eq (by simp [β, add_assoc])
+    exact (norm_mul_pow_div_pow_mul_rpow_le (hc hj i) (heckeScalingExponent l.val)
+      (D.transferExponent p) β).trans_eq (rpow_add_assoc_eq _ _ _ _)
 
 open scoped Classical in
 /-- Let `ϑ` be a twist and `Ψ` a weak chain datum for `ϑ`: the coefficients, on tuples `x = (x_j)`

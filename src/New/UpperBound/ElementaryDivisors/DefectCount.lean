@@ -667,6 +667,9 @@ lemma FrobeniusCycle.div_mem_defectCone_inter_degreeSlab [CharP K T.p]
       add_sub_cancel_right]
     exact ⟨mod_cast h_low, mod_cast h_up⟩
 
+private lemma pos_of_eq_pow_of_one_lt {m q j : ℕ} (hm : m = q ^ j) (hq : 1 < q) : 0 < m :=
+  hm ▸ pow_pos (Nat.zero_lt_of_lt hq) j
+
 open Pointwise in
 /-- Let `T` be a Frobenius cycle (`New.FrobeniusCycle`) from the local ring `W` to the field `K` of
 characteristic `T.p`. It consists of ring maps `ι s : W → K`, one for each letter `s ∈ ℤ/N`, with
@@ -710,7 +713,7 @@ lemma FrobeniusCycle.finrank_defectConditions_mul_pow_le [CharP K T.p]
     (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin k × ZMod N))) : Set (Fin k × ZMod N → ℝ))
   set S : Submodule K (Exponents N k n → K) := T.defectConditions n a a' ⊥ (3 * t)
   have : Finite (IsLocalRing.ResidueField W) := T.finite_residueField
-  have hm_pos : 0 < m := by simpa [hm] using pow_pos (pos_of_gt (mod_cast T.one_lt_q : 1 < T.q)) j
+  have hm_pos : 0 < m := pos_of_eq_pow_of_one_lt hm (mod_cast T.one_lt_q)
   have : NeZero m := ⟨hm_pos.ne'⟩
   obtain ⟨R, hR, -⟩ :=
     ((parahoric W Fin.val).subgroupOf (levi W (twoBlock k a'))).exists_isComplement_right 1

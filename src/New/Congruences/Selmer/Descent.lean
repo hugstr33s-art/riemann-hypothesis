@@ -245,8 +245,8 @@ private lemma exists_first_auxPrimeData {W : Set Gal(Ω/E)}
     · exact hP₀R (Set.mem_biUnion hv (P₀.1.mem_of_dvd (Nat.cast_dvd_cast h_dvd) P₀.1.absNorm_mem))
   have h_split : star P₀ ≠ P₀ := (hl_anti _ Set.subset_union_right).star_ne
   have h_notMem : P₀ ∉ S₀ ∧ star P₀ ∉ S₀ := ⟨mt (hS₀ P₀) hP₀R, mt (hS₀ (star P₀)) hP₀R'⟩
-  have h_aux : IsAuxiliary S₀ {P₀} := by simpa [IsAuxiliary, h_prime, h_split] using h_notMem
-  exact ⟨P₀, l, h_aux, hl_anti _ Set.subset_union_right, hl_near, h_norm⟩
+  exact ⟨P₀, l, by simpa [IsAuxiliary, h_prime, h_split] using h_notMem,
+    hl_anti _ Set.subset_union_right, hl_near, h_norm⟩
 
 /-- Let `g₀` be inertial at a place of `S₀` prime to `ℓ`, and let `W` be a neighbourhood of `g₀`.
 Then there is a prime `P₀` with data `l`, whose norm no prime of `S₀` divides, such that `{P₀}`,

@@ -585,9 +585,7 @@ lemma exists_sub_sum_smul_mem_withOrders_raiseOrder (o : ℕ → ℤ → ℤ) {u
   have h_rest : valueAt b μ x' - ∑ m : Fin r, κ m • valueAt b (ν m).val x' ∈
       hodgeFil (1 + o b u) := by
     simpa [valueAt] using valueAt_mem_of_hodgeFil_le _ hx' hκ h_lower
-  have h_sum : ∑ m : Fin r, κ m • valueAt b (ν m).val x' ∈ hodgeFil (1 + o b u) :=
-    sum_mem fun m _ ↦ smul_of_tower_mem _ (κ m) (h_gen m)
-  exact (sub_mem_iff_left _ h_sum).1 h_rest
+  exact (sub_mem_iff_left _ (sum_mem fun m _ ↦ smul_of_tower_mem _ (κ m) (h_gen m))).1 h_rest
 
 /-- Let `WittFq k.f = W(𝔽_q)`, `q = p ^ k.f`, be the ring of constants of the chart `k`; it has rank
 `k.f` over `ℤ_p`. For `d ≤ n`, any `k.f * n + 1` vectors in `W(𝔽_q)^d` satisfy a `ℤ_p`-linear

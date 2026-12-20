@@ -325,6 +325,11 @@ lemma columnFourier_congr {S S' : EdgeTuple ϑ} (hc : c.IsTurn ϑ w)
   · simp [hc.oldTuple_low]
   · simp [hc.oldTuple_apply_of_mem _ _ he, h_eq e he]
 
+private lemma matrix_mul_units_mul_inv_mul {R m n p : Type*} [CommRing R]
+    [Fintype n] [DecidableEq n] (a : Matrix m n R) (u : GL n R) (b : Matrix n p R) :
+    a * u.val * (u⁻¹.val * b) = a * b := by
+  rw [Matrix.mul_assoc, ← Matrix.mul_assoc _ _ b, Units.mul_inv, Matrix.one_mul]
+
 /-- Let the corner be a turn and `Ψ'` a path datum on the old path, let `g` be an admissible family
 and let `k` be an invertible matrix at the removed node `c.low`. Then moving `S` by `g`, replacing
 `v'` by `v' * c.sndGL g` and `y` by `(c.sumGL g)⁻¹ * y * k` changes the column Fourier transform
@@ -402,8 +407,8 @@ lemma columnFourier_tupleAction (hc : c.IsTurn ϑ w)
   rw [← h_char, columnFourier, columnFourier,
     ← (mul_right_injective_of_invertible (c.sndGL g)⁻¹.val).bijective_of_finite.sum_comp, mul_sum]
   refine sum_congr rfl fun v _ ↦ ?_
-  have h_cancel : v' * (c.sndGL g).val * ((c.sndGL g)⁻¹.val * v) = v' * v := by
-    rw [Matrix.mul_assoc, ← Matrix.mul_assoc _ _ v, Units.mul_inv, Matrix.one_mul]
+  have h_cancel : v' * (c.sndGL g).val * ((c.sndGL g)⁻¹.val * v) = v' * v :=
+    matrix_mul_units_mul_inv_mul v' (c.sndGL g) v
   rw [h_cancel, ← h_tuple, mul_left_comm, hΨ'.invariant g' hg']
 
 /-- If the column Fourier transform of a path datum `Ψ'` on the old path is nonzero at `(v', y)`,

@@ -428,6 +428,10 @@ private lemma exists_reproducing_flatKernel {o : D.CarrierIndex → ℤ}
     h_card e minor_ne minor_hol (fun p rows ↦ flatDetProd (p, rows))
     (fun p ↦ realPairWeil_mem_span_pairedDetProd _ (h_unit (p, 0)) _ _) g₁
 
+private lemma nonempty_embedding_of_two_mul_lt {α β : Type*} [Fintype α] [Fintype β]
+    (h : 2 * Fintype.card α < Fintype.card β) : Nonempty (α ↪ β) :=
+  Function.Embedding.nonempty_of_card_le (by omega)
+
 /-- Step 1 of the proof that products span. Let `1 ≤ j ≤ m`, let `W_j` be the diagonal space with
 signs `D.signsW j`, let `W̃ = paddedSpace j` be its sum with a definite space of each sign, and let
 `S = signedSpace D.E (1 ⊕ᵥ -1)` be the space of signature `(2 m, m)`. Assume that the order `o` puts
@@ -463,8 +467,7 @@ lemma exists_sum_choiceFn_eq_integral {o : D.CarrierIndex → ℤ} (ho : IsPosFi
   have h_card : 2 * card D.CarrierIndex < card D.FlatIndex := by
     simp only [card_sum, Fintype.card_fin]
     omega
-  obtain ⟨e⟩ : Nonempty (D.CarrierIndex ↪ D.FlatIndex) :=
-    Function.Embedding.nonempty_of_card_le (by omega)
+  obtain ⟨e⟩ := nonempty_embedding_of_two_mul_lt h_card
   let δ : Matrix D.FlatIndex D.CarrierIndex 𝔪.ResidueRing → ℂ := flatDatum e
   -- The kernels on `(S, W̃)`, on `(S, W♭)` and on `(S, W̃ ⊕ W♭)`.
   let θ₁ (g : New.G D.E (D.signsW j)) (x : New.G D.E (1 ⊕ᵥ -1 : D.CarrierIndex → ℤˣ)) : ℂ :=

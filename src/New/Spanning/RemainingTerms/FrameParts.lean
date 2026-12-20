@@ -607,12 +607,10 @@ lemma exists_framePartX₀_sub_eq :
   have h_inv : v * Y⁻¹ = (S.M : E) • η' := by
     simp only [η', Matrix.inv_def, Ring.inverse_eq_inv', Matrix.mul_smul, Matrix.smul_mul,
       smul_smul, mul_inv, mul_inv_cancel_left₀ hM_ne]
-  have h_int : v * Y⁻¹ ∈ S.integralColumns (Fin (𝔰.ϱ + 1)) c := by
-    rw [h_inv, Nat.cast_smul_eq_nsmul]
-    exact nsmul_mem hη' S.M
   have h_zero (i : 𝔰.κ) (k : Fin (𝔰.ϱ + 1)) (hk : j.val ≤ k.val ∨ k = 𝔰.top) : η' i k = 0 := by
     have h_col : (v * Y⁻¹).col k = 0 :=
-      col_eq_zero_of_norm_lt_one h_int (hγ.sum_norm_sq_sub_mul_inv_lt_one hγ' hZ hk)
+      col_eq_zero_of_norm_lt_one (by rw [h_inv, Nat.cast_smul_eq_nsmul]; exact nsmul_mem hη' S.M)
+        (hγ.sum_norm_sq_sub_mul_inv_lt_one hγ' hZ hk)
     rw [h_inv] at h_col
     exact (smul_eq_zero_iff_right hM_ne).1 (congrFun h_col i)
   refine ⟨η'.submatrix id Fin.castSucc, fun r i ↦ hη' r i.castSucc, ?_⟩
